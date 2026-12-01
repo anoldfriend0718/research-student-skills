@@ -10,6 +10,10 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote
 
+from audit_scientific_notation import audit_text as audit_scientific_notation
+from normalize_scientific_units import audit_html_typography
+from academic_numbering import audit_text as audit_academic_numbering
+
 
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 HTML_IMAGE_RE = re.compile(r"<img\b[^>]*\bsrc=[\"']([^\"']+)[\"'][^>]*>", re.I)
@@ -62,6 +66,10 @@ SUSPICIOUS_PATTERNS = {
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Audit DOCX-derived Markdown.")
     parser.add_argument("markdown", type=Path, help="Markdown file to audit")
+    parser.add_argument(
+        "--allow-unnumbered", action="store_true",
+        help="Preserve source equations that intentionally have no visible number.",
+    )
     parser.add_argument(
         "--strict",
         action="store_true",
@@ -123,7 +131,7 @@ def audit_images(path: Path, text: str) -> list[str]:
     return issues
 
 
-def audit_equations(text: str) -> list[str]:
+def audit_equations(text: str, require_tags: bool = True) -> list[str]:
     issues: list[str] = []
     lines = text.splitlines()
     in_block = False
@@ -143,7 +151,7 @@ def audit_equations(text: str) -> list[str]:
                 block_text = "\n".join(block_lines)
                 if TAG_RE.search(block_text):
                     tagged_count += 1
-                else:
+                elif require_tags:
                     issues.append(f"L{block_start}: display equation has no \\tag{{n}}")
                 in_block = False
             continue
@@ -316,13 +324,30 @@ def main() -> None:
 
     issues = []
     issues.extend(audit_images(path, text))
-    issues.extend(audit_equations(text))
+    issues.extend(audit_equations(text, require_tags=not args.allow_unnumbered))
     manifest = load_formula_manifest(args.formula_manifest)
     issues.extend(audit_formula_manifest(text, manifest))
     issues.extend(audit_pipe_table_structure(text))
     issues.extend(audit_table_symbols(text))
     issues.extend(audit_inline_images(text))
     issues.extend(audit_text_patterns(text))
+    scientific = audit_scientific_notation(text)
+    for severity in ("errors", "warnings"):
+        prefix = "scientific_math_error" if severity == "errors" else "scientific_math_review"
+        issues.extend(
+            f"{prefix}: L{item['line']} {item['code']}: {item['message']}"
+            for item in scientific[severity]
+        )
+    numbering = audit_academic_numbering(text)
+    unit_typography = audit_html_typography(text)
+    issues.extend(
+        f"scientific_typography_review: L{item['line']} {item['code']}: {item['message']}"
+        for item in unit_typography
+    )
+    issues.extend(
+        f"academic_numbering_review: L{item['line']} {item['code']}: {item['message']}"
+        for item in numbering["issues"]
+    )
 
     print(f"file={path}")
     for issue in issues:
@@ -334,8 +359,12 @@ def main() -> None:
                 {
                     "file": str(path),
                     "strict": args.strict,
+                    "allow_unnumbered": args.allow_unnumbered,
                     "formula_manifest": str(args.formula_manifest) if args.formula_manifest else "",
                     "issues": issues,
+                    "scientific_notation": scientific,
+                    "academic_numbering": numbering,
+                    "scientific_typography": unit_typography,
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -367,9 +396,13 @@ def main() -> None:
         or issue.startswith("inline_double_subscript:")
         or issue.startswith("math_html_subsup_fragment:")
         or issue.startswith("literal_katex_error:")
+        or issue.startswith("scientific_math_error:")
         or "has no \\tag" in issue
         or "unclosed" in issue
     ]
+    # New semantic numbering findings remain review-only in the legacy default
+    # mode, even when their diagnostic wording contains the word "missing".
+    hard_fail = [issue for issue in hard_fail if not issue.startswith("academic_numbering_review:")]
     if args.strict:
         hard_fail.extend(
             issue

@@ -1,6 +1,6 @@
 ---
 name: xuqh-engineering-paper-writing
-description: Guide engineering-paper writing and revision using Qianghui Xu's group workflow. Use for faithful Word-to-Markdown preparation, source-grounded literature and language learning, evidence-bounded contributions, section drafting, manuscript critique, polishing, and reviewer revisions; adapt to novice or experienced students and the requested scope.
+description: Guide engineering-paper writing and revision using Qianghui Xu's group workflow. Use for faithful Word-to-Markdown preparation, source-grounded literature and language learning, evidence-bounded contributions, section drafting, manuscript critique, polishing, reviewer revisions, and project workbench/memory organization; adapt to novice or experienced students and the requested scope.
 ---
 
 # 课题组工程论文写作与修订
@@ -30,7 +30,9 @@ description: Guide engineering-paper writing and revision using Qianghui Xu's gr
 | 学习或统一专业术语、积累学术表达 | [terminology-and-expression.md](references/terminology-and-expression.md)：术语与功能表达，关联证据、语境和出处；按需查精选术语表 |
 | 从本篇结果及文献定位创新、组织新稿 | [knowledge-and-innovation.md](references/knowledge-and-innovation.md)：已支持贡献、候选解释与缺口；再读 [section-craft.md](references/section-craft.md) 形成主线与章节 |
 | 写某节、局部润色、评审全文逻辑或图文分工 | [section-craft.md](references/section-craft.md)：按当前范围给诊断、候选文字或派生稿 |
-| 中英同步、回复审稿人、学生交接或返稿核对 | [revision-and-delivery.md](references/revision-and-delivery.md)：定位一致、归属清楚的修改与交付 |
+| 段内/段间逻辑、综述概述与中心句、专题评述衔接本书、去防御性或修改判断 | [paragraph-logic-and-review.md](references/paragraph-logic-and-review.md)：逐句信息推进、段落承接与具体退修/停止条件 |
+| 中英同步、回复审稿人、学生返稿或采用稿合入、书目去重与格式核对 | [revision-and-delivery.md](references/revision-and-delivery.md)：定位一致、归属清楚的修改与交付 |
+| 论文目录整理、当前稿/返修关系、项目记忆、TODO或Git范围治理 | [project-workbench.md](references/project-workbench.md)：根目录入口、连续记忆、审稿配套材料与精确Git清单；按需使用四份可复制模板 |
 | 涉及燃料电池、热化学储热、相变储热等物理推理 | [domain-checks.md](references/domain-checks.md)：只查相关领域和指标，保留尺度、口径、假设与验证范围 |
 
 完整新稿的推荐路线是：数据与原图整理 → 用 PPT 或已有工作媒介分析和组图 → 中心思想与候选 Highlights → 作者/师生确认主线 → 章节写作；文献、知识卡、术语和表达学习贯穿其中。它不是局部改句、保真转换或已有稿返修的前置流程。已有明确写作授权时按范围推进，不追加一轮泛化审批；讨论稿、主线已确认和正式稿的状态如实标注。
@@ -59,3 +61,7 @@ description: Guide engineering-paper writing and revision using Qianghui Xu's gr
 - 完成前：核对受影响的科学含义、数字口径、双语、图表/公式/引用及版本；说明真实已做与未做的检查。按任务规模给结果，不每次附大报告或生成交接包。
 
 本分享包提供可复用规范、公开来源和匿名教学材料。项目私有审计记录、未发表原稿和个人环境路径不作为运行依赖。证据调查及适用边界见 [来源说明](references/source-notes.md)。
+
+## 工作台维护经验
+
+当前稿在返修阶段就是返修正文，审稿材料目录按文件用途配套，不另立一套正文。项目记忆和TODO放根目录：完整保存历史，以顶部当前有效决定和按需检索控制上下文长度，不用截断历史换取简短入口。具体目录、迁移检查、Git候选及可复制模板见[工作台规范](references/project-workbench.md)。

@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 from urllib.parse import unquote
+from academic_numbering import reference_scope
 
 
 MARKDOWN_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)(?:\{[^}]*\})?")
@@ -256,8 +257,14 @@ def repair_headings(text: str) -> str:
     )
     repaired: list[str] = []
     seen_nonempty = False
-    for line in text.splitlines():
+    bibliography = reference_scope(text)
+    for index, line in enumerate(text.splitlines()):
         stripped = line.strip()
+        # EndNote bibliography entries can be fully bold. Their numbered prefix
+        # is not evidence of a section heading; leave repair to the scoped tool.
+        if bibliography and bibliography[0] < index < bibliography[1]:
+            repaired.append(line)
+            continue
         if not seen_nonempty and stripped:
             title_match = re.match(r"^\*\*(.+?)\*\*$", stripped)
             if title_match and ":" not in title_match.group(1):
@@ -302,10 +309,16 @@ def repair_headings(text: str) -> str:
 
 
 def subscript_math(var: str, subscript: str) -> str:
+    """Repair syntax without guessing the role of a single-letter subscript."""
     subscript = subscript.strip()
     if re.fullmatch(r"[0-9]+", subscript):
         return f"${var}_{subscript}$"
-    if re.fullmatch(r"[A-Za-z]+", subscript):
+    descriptive = {
+        "eff", "in", "out", "ref", "cal", "lim", "buf", "on", "peak", "end",
+        "max", "min", "mid", "avg", "ave", "mean", "total", "PCM", "GF", "CPGF",
+        "foam", "film", "rxn", "eq", "th", "melt", "rec", "input",
+    }
+    if subscript in descriptive:
         return f"${var}_{{\\mathrm{{{subscript}}}}}$"
     return f"${var}_{{{subscript}}}$"
 
@@ -316,7 +329,7 @@ def repair_scientific_symbols(text: str) -> str:
         var = match.group(2)
         subscript = match.group(3)
         if prefix == "Δ":
-            return rf"$\Delta {var}_{{\mathrm{{{subscript}}}}}$"
+            return "$\\Delta " + subscript_math(var, subscript)[1:]
         return subscript_math(var, subscript)
 
     def replace_pandoc_subscript(match: re.Match[str]) -> str:

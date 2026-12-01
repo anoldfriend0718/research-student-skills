@@ -86,6 +86,8 @@ When updating, make targeted edits instead of rewriting the whole file unless th
 - Add new decisions with the reason and scope, not a transcript of the conversation.
 - Keep exact paths, line anchors, commands, observed outputs, and skipped checks.
 
+For manuscript workbenches, respect the adopted root-level `REVISION_MEMORY.md` and `TODO.md` entries. Keep the handoff compact while preserving the full dated decision history in project memory; never replace cumulative memory with only today's summary or move the sole context needed for continuation into ignored QA backups. Read current decisions first, then search relevant history by section, figure, variable or date. The current manuscript remains the revision manuscript; reviewer comments and response files are supporting materials for the same task. For an authorized workbench setup or reorganization, see the [engineering-paper workbench template](../xuqh-engineering-paper-writing/references/project-workbench.md); ordinary handoffs do not trigger folder migrations.
+
 For repository `HANDOFF.md` files, include the current dirty-worktree state and avoid staging, committing, pushing, deleting, or reverting unless the user explicitly requested it. After editing, inspect the diff and run a narrow validation such as `git diff --check -- <handoff-path>`; also run any repository-specific governance check when the local instructions require it.
 
 ## Send or Transfer a Handoff

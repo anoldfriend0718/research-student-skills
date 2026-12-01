@@ -5,6 +5,10 @@ description: Use when the user has lawful ScienceDirect/Elsevier, IEEE Xplore, o
 
 # Sciencedirect Live Session Fetcher
 
+## 会话与阅读器排障更新
+
+先读[会话、PDF阅读器与恢复判据](references/session-viewer-recovery.md)，再选择本运行面的下载入口。保留已有平台适配。
+
 Use this skill for the workflow where the browser session is the source of truth.
 
 This skill is appropriate when:

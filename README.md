@@ -2,7 +2,7 @@
 
 把论文写作、文献下载与知识消纳、文档转换、修订对比、网页填报、任务交接和科研服务器环境部署中反复使用的流程整理为可复用的 Agent Skills。面向使用 Codex、Claude Code 或其他支持 `SKILL.md` 工具的学生与科研人员，从当前任务选择所需技能即可。
 
-当前仓库版本为 **v0.3.0**，包含 **10 个主要技能和 1 个第三方配套组件，共 11 个目录**。各技能的版本与适用范围分别维护；工程论文写作目前为 v0.1.0 学生试用版。
+当前仓库版本为 **v0.4.0**，包含 **10 个主要技能和 1 个第三方配套组件，共 11 个目录**。各技能的版本与适用范围分别维护；工程论文写作目前为 v0.2.0 学生试用版。
 
 本仓库包含维护者的工作流与适配，也随包提供实际需要的第三方组件；第三方内容保留原署名和许可，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。`nature` 是现有技能名称的前缀，不表示与 Nature Portfolio 存在隶属关系，也不保证发表或下载权限。
 
@@ -108,8 +108,8 @@ python check_environment.py
 
 | 技能或组件 | 使用条件与边界 |
 |---|---|
-| 工程论文写作 | v0.1.0 学生试用版。普通文本意见可独立执行；复杂文档、全文与知识库操作依赖当前环境。审稿回复为案例较少的初步模块，优先核查回复与当前实稿的一致性。贡献和结论必须由当次证据支持。 |
-| Word 转 Markdown | Pandoc 为主要结构转换工具，Pillow 处理图像，MarkItDown 可选用于文本对照。Markdown 保存引文显示文本及来源对应，不承诺保留可操作的 EndNote 域；复杂公式、对象和版式须核对。未捆绑 Word2Latex-Agent。 |
+| 工程论文写作 | v0.2.0 学生试用版。新增段落信息推进、机制论证核对与可选项目工作台。普通文本意见可独立执行；复杂文档、全文与知识库操作依赖当前环境。审稿回复为案例较少的初步模块，优先核查回复与当前实稿的一致性。贡献和结论必须由当次证据支持。 |
+| Word 转 Markdown | Pandoc 为主要结构转换工具，Pillow 处理图像，MarkItDown 可选用于文本对照。Markdown 保存引文显示文本及来源对应，不承诺保留可操作的 EndNote 域；复杂公式、对象和版式须核对。新增科学记号预检、单位字形派生修复、作者与书目编号核查，以及只读跨端对象盘点。未捆绑 Word2Latex-Agent。 |
 | 英文修订对照 | 基本对照使用 Python 标准库；包含公式时需要 Pandoc，可用 `--pandoc-command-json` 指定 Python 启动器参数数组。对照展示文字差异，不判断修改的科学正确性。 |
 | 全文路线选择 | 按路线准备 Node.js、Python 依赖；OA/API 路线不依赖浏览器组件，机构浏览器路线使用随包 Web Access。出版商 API key 不等同于全文权限。 |
 | 知网队列下载 | Node.js 22+、现有 Chrome/Edge DevTools 会话；可选 pypdf 核验文本。队列格式和参数见技能参考文件。 |
@@ -130,6 +130,7 @@ python check_environment.py
 
 ```text
 python tests/test_package.py
+python -m unittest discover -s skills/word-to-markdown-academic/scripts -p test_*.py
 node --test skills/nature-downloader/tests/unit/*.test.mjs
 python -m unittest discover -s skills/nature-downloader/tests/python
 python -m unittest discover -s skills/manuscript-revision-diff/scripts -p test_english_diff.py
@@ -141,8 +142,9 @@ python -m unittest discover -s skills/manuscript-revision-diff/scripts -p test_e
 |---|---|
 | 仓库打包与安装 | 6 项包检查通过，覆盖目录与链接、敏感路径模式、Python 语法、安装依赖与不覆盖行为、填报快照比较、第三方来源记录。它们不等于学生电脑兼容性或在线业务路线验证。 |
 | Linux部署技能发布 | 已验证独立ZIP完整性、包内文件与提交源码一致，以及临时目录中的安装和重复安装保护。匿名CentOS8案例包含模型调用、普通工具执行和只读保护实测；未完成所有CentOS版本的兼容矩阵或整机重启测试。 |
-| 写作内容与文本试跑 | 已进行独立内容审核、结构与链接检查；3 个文本场景有限试跑，分别涉及熟手指定两句合并、回复与给定正文一致、新手依据三图组织候选主线。不能据此推定整篇写作或完整返修流程均已验证。 |
-| Word 转换试跑 | 实际任务中检查了原 DOCX 保护、媒体与链接、表格及部分公式/符号；复杂对象语义、活动引文域迁移和逐页视觉尚未全面验证。 |
+| 写作内容与文本试跑 | v0.1.0 基础包曾进行独立内容审核、结构与链接检查；3 个文本场景有限试跑，分别涉及熟手指定两句合并、回复与给定正文一致、新手依据三图组织候选主线。不能据此推定整篇写作或完整返修流程均已验证。 |
+| Word 转换试跑 | 本次40项离线回归通过，含报告路径保护；基础版本的实际任务中检查了原 DOCX 保护、媒体与链接、表格及部分公式/符号；复杂对象语义、活动引文域迁移和逐页视觉尚未全面验证。 |
+| 本次文档适配 | 段落判断与工作台按作者手册做有限对照，链接与模板检查通过；未开展新的学生全文写作或真实返修试验。 |
 | 下载、填报与知识库任务 | 离线检查不能证明每所学校、每个出版商或当前页面均可用；每次仍需核对权限、代表性输入、保存后的文件或页面，以及实际引用的来源。 |
 
 这些检查不构成对实验、模拟、数据或论文结论的独立验证。随包源码、原始许可和第三方组件版本可在各技能目录与 [DEPENDENCIES.json](DEPENDENCIES.json) 中查阅。

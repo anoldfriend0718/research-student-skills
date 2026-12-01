@@ -74,6 +74,18 @@ Minimum verification checklist:
 - For HTML full text, saved HTML/text includes the article title or DOI, and the user-facing reply states that no valid PDF was available.
 - Save a small manifest with DOI, title, source URL, download date, and supplement status when doing more than one paper.
 
+### Learnings: article identity and independent delivery states
+
+A valid PDF container is not proof that it is the requested article. For a curated batch, compare normalized title and DOI in the first few pages against verified metadata, and check the author names where available; inspect further pages or OCR when extraction is unreliable rather than rejecting a legitimate file on one failed string match. Record page count and SHA-256 for traceable copies; a checksum proves which bytes were saved, not the article's scientific validity. Author-surname presence alone does not verify full author order.
+
+For HTML, verify a real article body (for example Methods/Results and references), not only title/DOI on an abstract or access page. Save the HTML/text with its source URL and note whether figures still need the network. A local HTML file does not necessarily constitute a fully offline article package.
+
+Keep current deliverable, PDF attempt and SI status separate in the manifest. For example, `full_text_html_available` may coexist with a PDF attempt blocked by publisher verification and `si.status = not_found`; it must not be counted as a downloaded PDF. Preserve earlier failed attempts as history, but do not leave `waiting_user` as the current task state when no user action is needed for the accepted HTML deliverable. If the request requires PDF, HTML does not complete that requirement and the unresolved PDF remains explicit; this distinction does not authorize bypassing any challenge.
+
+Reuse verified project/library PDFs instead of downloading duplicates. Store source path or record number with any derived snapshot, and correct missing bibliography fields in the derived manifest/export without silently rewriting the source library. Report attachment availability and actual library import independently; a RIS file or a PDF in the project is not evidence of an EndNote attachment.
+
+Where an authorized PDF opens in the user's selected browser but direct HTTP transfer fails, use the selected browser's documented download mechanism and observed article/PDF URL. Verify the saved file again; browser rendering alone does not prove that a usable local PDF exists. Keep any version-specific browser commands in that browser skill rather than copying one session's API calls into this reference.
+
 ## Zotero
 
 Zotero import is useful for metadata, DOI, citation keys, and library organization, but it does not replace local PDF verification. If Zotero imports a paper, still check whether the PDF attachment is present and readable. If the user wants a project folder with full text, save PDFs explicitly to that folder.

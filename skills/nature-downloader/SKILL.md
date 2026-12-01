@@ -348,3 +348,5 @@ The boundaries, SI confirmation gate, browser-state principle, status semantics,
 discipline in this router remain mandatory when either reference is loaded. Do not treat the
 references as permission to bypass access controls or to expose credentials, cookies, or session
 data.
+
+For Google Scholar discovery, 502 gateway recovery and publisher-specific access boundaries, see [discovery and access recovery](references/discovery-and-access-recovery.md).

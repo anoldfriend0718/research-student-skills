@@ -11,6 +11,24 @@ Preserve the source DOCX. Write only derived Markdown, media folders, backups, a
 
 When the manuscript comes from students or collaborators, assume Word styles may be inconsistent. Inspect the actual document structure before deciding whether a block is prose, a real data table, a formula table, or a transparent layout table for figures.
 
+## Cross-platform Conversion Gate
+
+For Linux conversion followed by Windows review, or manuscripts with MathType/OLE/WMF/EMF, read [cross-platform-conversion.md](references/cross-platform-conversion.md). Run the read-only `scripts/inspect_docx_portability.py` inventory before selecting a formula route; scan media as well as Equation OLE, and distinguish source-empty caches from failed rendering.
+
+## Academic Notation Gate
+
+For scientific formulas or variables, read [scientific-notation.md](references/scientific-notation.md). Repair parsing and confirmed typography during conversion, while preserving scientific meaning, numbers, equation grouping and numbering. Review the same symbol across equations, prose, nomenclature, tables and captions; record source ambiguities rather than guessing or importing old-version data.
+
+For scientific notation or unit powers split by HTML/Unicode/caret conversion, run `scripts/normalize_scientific_units.py INPUT.md` for a dry-run; `--apply -o NEW.md --json-report NEW.json` writes a derived file and reversible replacement report. This helper normalizes only explicit scientific notation/known units, preserves value scales and protects existing math, code and citation superscripts; read the notation reference and inspect the target preview before accepting it.
+
+Subscript typeface depends on meaning: descriptive labels are upright; quantity symbols, coordinates and running indices are italic. Never make all letter subscripts upright or all single-letter subscripts italic. The structural audit is not a TeX renderer: record actual engine parsing and target-preview checks separately, including anything not verified.
+
+## Author and Reference Numbering Gate
+
+When the author block or numeric references need conversion repair, read [academic-numbering.md](references/academic-numbering.md). Distinguish affiliation/correspondence/equal-contribution markers, EndNote field results, bare numeric citations and scientific superscripts before editing. Preserve in-text citation style, numbers, groups and ranges. Inside an explicit bibliography section, use stable literal `[n]` paragraphs and separate `ref-n` anchors rather than ordered lists or headings. Never silently fill gaps, sort or renumber entries; report duplicate labels, missing notes and dangling citations for source review.
+
+Use `scripts/academic_numbering.py INPUT.md --docx SOURCE.docx --json-report WORK/audit.json` for a dry-run; only `--apply -o NEW.md` writes a derived Markdown. The helper refuses source/existing-output overwrite and leaves ambiguous markers unchanged. The general structural audit also reports numbering defects; its existing default exit behavior is preserved and `--strict` fails on these findings. Inspect the target preview separately before claiming rendered correctness.
+
 ## Multi-Agent Acceleration
 
 Use multiple agents only for long or structurally complex Word manuscripts, especially theses with many formulas, transparent figure-layout tables, mixed media formats, broken captions, or heavy post-conversion audit work. The main thread must first read this skill, inspect the DOCX and target directory, define the canonical output path, backup policy, intermediate-file naming, and final acceptance criteria.
@@ -90,7 +108,7 @@ $$
 6. Repair inline scientific symbols.
    - Convert Word conversion artifacts such as `k\_{eff}`, `c\_Ca(OH)\_2`, `*T*max`, `*p*eq`, and `$u$is` into proper inline math.
    - Apply the same rule inside Markdown tables. Do not leave table symbols as plain italic fragments such as `*L*1`, `*L*f`, `*delta*f`, `*R*3`, or `*A*`; convert them to `$L_1$`, `$L_f$`, `$\delta_f$`, `$R_3$`, and `$A$`.
-   - Use roman subscripts for descriptive labels: `$k_{\mathrm{eff}}$`, `$Q_{\mathrm{rxn}}$`, `$T_{\mathrm{eq}}$`.
+   - Use roman subscripts for confirmed descriptive labels: `$k_{\mathrm{eff}}$`, `$Q_{\mathrm{rxn}}$`, `$T_{\mathrm{eq}}$`. Preserve quantity/coordinate subscripts such as `$c_p$` and `$k_z$`; single-letter phase/region labels need their own semantic check.
    - Preserve variable notation used by the manuscript, but do not leave escaped underscores or italic fragments that break rendering.
    - For common patterns, read `references/cleanup-patterns.md`.
 
@@ -157,6 +175,7 @@ rg -n "\\\\\[[0-9, -]+\\\\\]|\\\\\[[A-Za-z]\\\\\]|\\x{922D}\?|\\x{9225}\?|\\x{80
    - Keep section numbers when present: `## 1. Introduction`, `### 2.1 ...`.
    - Fix broken list headings such as `- 1. **Measurement ...**` into actual section headings when context shows they are numbered sections.
    - Keep figure/table captions immediately after the figure/table they describe.
+   - Exclude the bibliography from numeric-heading promotion. A source `EndNote Bibliography` style or `n.` reference prefix is not a section title; use the scoped numbering workflow above.
 
 13. Check figures, tables, captions, and citations.
    - Compare the MarkItDown and Pandoc versions around every `Figure`, `Fig.`, `Fig. S`, and `Table` caption.
@@ -167,6 +186,8 @@ rg -n "\\\\\[[0-9, -]+\\\\\]|\\\\\[[A-Za-z]\\\\\]|\\x{922D}\?|\\x{9225}\?|\\x{80
 
 14. Validate before finishing.
    - Run `scripts/audit_markdown_conversion.py output.md`.
+   - This includes structural scientific-math preflight. It blocks nested/mismatched math delimiters and group/environment defects, and reports likely notation inconsistencies for review. Also run a real available math engine and inspect the target preview as specified in [scientific-notation.md](references/scientific-notation.md); no source-wide symbol replacement is authorized by a successful parser check.
+   - If the source intentionally contains unnumbered display equations, use `--allow-unnumbered` and preserve that source convention; do not invent tags just to make a strict audit pass. Existing numbered equations still require source-number checks.
    - If using a formula manifest, run `scripts/audit_markdown_conversion.py --strict output.md --formula-manifest manifest.json --json-report _conversion_work/<run_id>/reports/audit.json`.
    - If a Chinese thesis still contains Word field anchors, formula-image rows, or raw table border lines, run `scripts/repair_word_layout_markdown.py input.md -o output.md --formula-manifest manifest.json` before the final audit. The manifest should contain only verified formula transcriptions for that manuscript.
    - For regression testing of known-good converted manuscripts, run `scripts/audit_markdown_conversion.py --strict output.md` so warning-level symbol, citation, and layout residues fail the regression instead of being silently accepted.
@@ -184,9 +205,17 @@ rg -n "\\\\\[[0-9, -]+\\\\\]|\\\\\[[A-Za-z]\\\\\]|\\x{922D}\?|\\x{9225}\?|\\x{80
    - Verify display formulas are tagged.
    - Verify that images are standalone figure blocks rather than embedded inside prose, table cells, or captions unless the manuscript intentionally uses an image table.
    - Scan for grid-table artifacts, suspicious inline symbol patterns, and images missing from `media/`.
-   - Run `scripts/audit_conversion_workspace.py --main-dir <output_dir> --work-dir <output_dir>/_conversion_work/<run_id> --strict` after moving process artifacts and raw vector media.
+   - Run `scripts/audit_conversion_workspace.py --main-dir <output_dir> --work-dir <output_dir>/_conversion_work/<run_id> --final-markdown <actual-markdown-basename.md> --strict` after moving process artifacts and raw vector media. Pass the actual basename explicitly; the script's legacy default is project-specific.
    - Visually inspect representative figures after image surgery: at minimum one single figure, one 1x2 figure, one 2x2 figure, and every user-flagged problematic figure.
    - Report unresolved risks explicitly, including any audit warnings known to be false positives.
+
+## Explicit Markdown-first Revision
+
+When the user explicitly requests Word → Markdown → revision → Word, use the audited Markdown as the content authority for the new Word. Do not switch back to editing the original Word merely to preserve its existing formula objects. Keep the raw conversion and a pre-revision text baseline under `_conversion_work/`; record scientific corrections separately from conversion repairs.
+
+For a light revision without new results, preserve numerical results and figures. Check a conflicting number against the supplied figure or data before correcting it, and record the evidence. Reorganize existing material by physical process or simplification target without upgrading a proposed method into a completed validation. If a software-based report mixes general textbook equations with actual interface equations, consult the supplied model/manual: a conserved-flux form can preserve the verified physics without inventing missing constitutive settings. Distinguish the vendor example from the author's derived model.
+
+When assembling PNG panels extracted from Word, composite their alpha channels onto the intended page background before converting to RGB. Direct RGBA → RGB conversion can create black areas from invisible source pixels. Retain the original panel files and verify the final composite, especially plot legends and color bars.
 
 ## Student Word Manuscript Heuristics
 
@@ -219,6 +248,7 @@ Use these rules for Chinese project applications, funding forms, task books, rev
 
 - `scripts/number_display_equations.py`: add sequential `\tag{n}` to untagged `$$...$$` display equations, or replace existing tags when requested.
 - `scripts/audit_markdown_conversion.py`: audit image links, unresolved media, display equation tags, duplicate image refs, KaTeX parse hazards, and common Word-to-Markdown symbol artifacts.
+- `scripts/academic_numbering.py`: dry-run/apply a scoped author-marker and bibliography-label repair, with read-only DOCX field/style evidence and duplicate/gap/dangling-citation audit; never reassign numbers or edit scientific superscripts.
 - `scripts/regression_markdown_set.py`: run strict audits and optional Pandoc HTML rendering for multiple known-good Markdown manuscripts, producing one regression report.
 - `scripts/e2e_docx_regression.py`: rerun DOCX-to-Markdown conversion for one or more source DOCX files, audit the fresh Markdown, compare it against known-good Markdown baselines, and fail when formulas, media cleanup, citation cleanup, or table-symbol cleanup regress.
 - `scripts/postprocess_markdown_conversion.py`: apply deterministic cleanup after Pandoc/MarkItDown conversion, including plain and linked citation unescaping, pipe-table header/delimiter repair, image attribute removal, `.wmf/.emf/.tiff` to `.png` media conversion, Pandoc grid-table normalization, and common inline variable-fragment repair.

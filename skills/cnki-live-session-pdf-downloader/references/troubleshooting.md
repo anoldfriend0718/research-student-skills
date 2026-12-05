@@ -1,4 +1,4 @@
-﻿# CNKI Download Troubleshooting
+# CNKI Download Troubleshooting
 
 ## `mcp__chrome_devtools__...` tools are not exposed
 
@@ -102,6 +102,6 @@ Some CNKI PDFs use embedded fonts or encodings that extract as unreadable text. 
 - Page title in the detail page
 - Manual visual inspection when necessary
 
-## Writing to `.codex/skills` is blocked
+## A batch stopped before download settings were restored
 
-Create and validate the skill in a workspace directory first. Then perform one explicit elevated copy/sync into `C:\Users\<user>\.codex\skills` after the files are correct.
+Wait for the batch to exit before accepting manual takeover or starting a manual download in the same browser. The script normally restores the browser default on exit or exception. If it reports a restoration warning or was forcibly stopped, verify the browser’s default download directory and account for any unfinished files before resuming use.

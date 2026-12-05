@@ -395,126 +395,142 @@ async function main() {
   const version = await httpJson(base, "/json/version");
   const browser = new CdpSession(version.webSocketDebuggerUrl);
   await browser.connect();
-  await browser.call("Browser.setDownloadBehavior", {
-    behavior: "allow",
-    downloadPath: inputDir,
-    eventsEnabled: true,
-  }, 10000);
-
   const results = [];
-  let stopBatch = false;
-  for (const row of targets) {
-    const queueRow = queueByIndex.get(row.index);
-    const result = {
-      index: row.index,
-      title: row.title,
-      status: "started",
-      final_url: row.final_url,
-    };
-    const before = listFiles(inputDir);
-    let pageInfo = null;
-    let page = null;
-    try {
-      pageInfo = await openPage(base, row.final_url);
-      page = new CdpSession(pageInfo.webSocketDebuggerUrl);
-      await page.connect();
-      await page.call("Page.enable", {}, 10000);
-      await page.call("Runtime.enable", {}, 10000);
-      await waitForLoadOrStop(page, args.pageWaitMs);
-      const probe = await evaluate(page, pageProbeExpression(), false, 15000);
-      result.page = compactProbe(probe);
-      if (probe && isLikelyAuthOrErrorPage(probe)) {
-        result.status = "auth_or_error_page";
-        result.note = (probe.bodyText || "").slice(0, 200);
-      } else {
-        const click = await evaluate(page, clickCandidateExpression("PDF"), false, 15000);
-        result.click = click;
-        if (!click || !click.ok) {
-          result.status = "no_download_link";
+  let customDownloadBehaviorSet = false;
+  try {
+    await browser.call("Browser.setDownloadBehavior", {
+      behavior: "allow",
+      downloadPath: inputDir,
+      eventsEnabled: true,
+    }, 10000);
+    customDownloadBehaviorSet = true;
+
+    let stopBatch = false;
+    for (const row of targets) {
+      const queueRow = queueByIndex.get(row.index);
+      const result = {
+        index: row.index,
+        title: row.title,
+        status: "started",
+        final_url: row.final_url,
+      };
+      const before = listFiles(inputDir);
+      let pageInfo = null;
+      let page = null;
+      try {
+        pageInfo = await openPage(base, row.final_url);
+        page = new CdpSession(pageInfo.webSocketDebuggerUrl);
+        await page.connect();
+        await page.call("Page.enable", {}, 10000);
+        await page.call("Runtime.enable", {}, 10000);
+        await waitForLoadOrStop(page, args.pageWaitMs);
+        const probe = await evaluate(page, pageProbeExpression(), false, 15000);
+        result.page = compactProbe(probe);
+        if (probe && isLikelyAuthOrErrorPage(probe)) {
+          result.status = "auth_or_error_page";
+          result.note = (probe.bodyText || "").slice(0, 200);
+          stopBatch = true;
         } else {
-          browser.takeEvents("Browser.downloadWillBegin");
-          browser.takeEvents("Browser.downloadProgress");
-          await page.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: click.x, y: click.y }, 5000);
-          await page.call("Input.dispatchMouseEvent", { type: "mousePressed", x: click.x, y: click.y, button: "left", clickCount: 1 }, 5000);
-          await page.call("Input.dispatchMouseEvent", { type: "mouseReleased", x: click.x, y: click.y, button: "left", clickCount: 1 }, 5000);
-          const downloadEvents = [];
-          const maxDownloadLoops = Math.max(1, Math.ceil(args.downloadWaitMs / 1000));
-          for (let waitIndex = 0; waitIndex < maxDownloadLoops; waitIndex += 1) {
-            await sleep(1000);
-            downloadEvents.push(...browser.takeEvents("Browser.downloadWillBegin"));
-            downloadEvents.push(...browser.takeEvents("Browser.downloadProgress"));
-            const hasBegin = downloadEvents.some(event => event.method === "Browser.downloadWillBegin");
-            const finished = downloadEvents.some(event => event.method === "Browser.downloadProgress" && ["completed", "canceled"].includes(event.params?.state));
-            if (finished) break;
-            if (!hasBegin && (waitIndex + 1) * 1000 >= args.downloadStartWaitMs) break;
-          }
-          result.download_event_summary = summarizeDownloadEvents(downloadEvents);
-          if (result.download_event_summary.state === "inProgress") {
-            result.status = "download_incomplete_timeout";
-            result.note = `download still in progress after ${args.downloadWaitMs} ms; batch stopped to avoid file misassignment`;
-            if (queueRow) {
-              queueRow.status = result.status;
-              queueRow.note = result.note;
-            }
-            stopBatch = true;
+          const click = await evaluate(page, clickCandidateExpression("PDF"), false, 15000);
+          result.click = click;
+          if (!click || !click.ok) {
+            result.status = "no_download_link";
           } else {
-            const changed = changedFiles(before, inputDir)
-              .filter(file => !["cnki_link_audit.tsv", "download_queue.tsv", "README_download_status.md", "cnki_edge_probe_results.jsonl"].includes(file.name));
-            result.changed_files = changed.map(file => ({ name: file.name, size: file.size }));
-            const valid = [];
-            for (const file of changed) {
-              const sniff = sniffFile(file.full);
-              valid.push({ ...file, sniff });
+            browser.takeEvents("Browser.downloadWillBegin");
+            browser.takeEvents("Browser.downloadProgress");
+            await page.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: click.x, y: click.y }, 5000);
+            await page.call("Input.dispatchMouseEvent", { type: "mousePressed", x: click.x, y: click.y, button: "left", clickCount: 1 }, 5000);
+            await page.call("Input.dispatchMouseEvent", { type: "mouseReleased", x: click.x, y: click.y, button: "left", clickCount: 1 }, 5000);
+            const downloadEvents = [];
+            const maxDownloadLoops = Math.max(1, Math.ceil(args.downloadWaitMs / 1000));
+            for (let waitIndex = 0; waitIndex < maxDownloadLoops; waitIndex += 1) {
+              await sleep(1000);
+              downloadEvents.push(...browser.takeEvents("Browser.downloadWillBegin"));
+              downloadEvents.push(...browser.takeEvents("Browser.downloadProgress"));
+              const hasBegin = downloadEvents.some(event => event.method === "Browser.downloadWillBegin");
+              const finished = downloadEvents.some(event => event.method === "Browser.downloadProgress" && ["completed", "canceled"].includes(event.params?.state));
+              if (finished) break;
+              if (!hasBegin && (waitIndex + 1) * 1000 >= args.downloadStartWaitMs) break;
             }
-            result.sniffed = valid.map(file => ({
-              name: file.name,
-              size: file.sniff.size,
-              format: file.sniff.format,
-              headHex: file.sniff.headHex,
-              headText: file.sniff.headText,
-            }));
-            const doc = valid.find(file => file.sniff.format === "PDF" || file.sniff.format === "CAJ");
-            if (doc) {
-              const ext = doc.sniff.format === "PDF" ? ".pdf" : ".caj";
-              const desired = `${String(row.index).padStart(3, "0")}-${safeName(queueRow?.safe_title || row.title, `cnki_${row.index}`)}${ext}`;
-              const desiredPath = path.join(inputDir, desired);
-              let savedName = desired;
-              if (path.resolve(doc.full) !== path.resolve(desiredPath)) {
-                if (fs.existsSync(desiredPath)) {
-                  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
-                  savedName = `${String(row.index).padStart(3, "0")}-${safeName(queueRow?.safe_title || row.title, `cnki_${row.index}`)}_${stamp}${ext}`;
-                }
-                fs.renameSync(doc.full, path.join(inputDir, savedName));
+            result.download_event_summary = summarizeDownloadEvents(downloadEvents);
+            if (result.download_event_summary.state === "inProgress") {
+              result.status = "download_incomplete_timeout";
+              result.note = `download still in progress after ${args.downloadWaitMs} ms; batch stopped to avoid file misassignment`;
+              if (queueRow) {
+                queueRow.status = result.status;
+                queueRow.note = result.note;
               }
-              queueRow.status = "downloaded";
-              queueRow.format = doc.sniff.format;
-              queueRow.saved_file = savedName;
-              queueRow.note = `Edge 9222 DevTools; size=${doc.sniff.size}; source=detail_page_click`;
-              result.status = "downloaded";
-              result.saved_file = savedName;
-              result.format = doc.sniff.format;
+              stopBatch = true;
             } else {
-              result.status = "download_failed_or_non_document";
+              const changed = changedFiles(before, inputDir)
+                .filter(file => !["cnki_link_audit.tsv", "download_queue.tsv", "README_download_status.md", "cnki_edge_probe_results.jsonl"].includes(file.name));
+              result.changed_files = changed.map(file => ({ name: file.name, size: file.size }));
+              const valid = [];
+              for (const file of changed) {
+                const sniff = sniffFile(file.full);
+                valid.push({ ...file, sniff });
+              }
+              result.sniffed = valid.map(file => ({
+                name: file.name,
+                size: file.sniff.size,
+                format: file.sniff.format,
+                headHex: file.sniff.headHex,
+                headText: file.sniff.headText,
+              }));
+              const doc = valid.find(file => file.sniff.format === "PDF" || file.sniff.format === "CAJ");
+              if (doc) {
+                const ext = doc.sniff.format === "PDF" ? ".pdf" : ".caj";
+                const desired = `${String(row.index).padStart(3, "0")}-${safeName(queueRow?.safe_title || row.title, `cnki_${row.index}`)}${ext}`;
+                const desiredPath = path.join(inputDir, desired);
+                let savedName = desired;
+                if (path.resolve(doc.full) !== path.resolve(desiredPath)) {
+                  if (fs.existsSync(desiredPath)) {
+                    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+                    savedName = `${String(row.index).padStart(3, "0")}-${safeName(queueRow?.safe_title || row.title, `cnki_${row.index}`)}_${stamp}${ext}`;
+                  }
+                  fs.renameSync(doc.full, path.join(inputDir, savedName));
+                }
+                queueRow.status = "downloaded";
+                queueRow.format = doc.sniff.format;
+                queueRow.saved_file = savedName;
+                queueRow.note = `Edge 9222 DevTools; size=${doc.sniff.size}; source=detail_page_click`;
+                result.status = "downloaded";
+                result.saved_file = savedName;
+                result.format = doc.sniff.format;
+              } else {
+                result.status = "download_failed_or_non_document";
+              }
             }
           }
         }
+      } catch (err) {
+        result.status = "error";
+        result.error = String(err && err.message ? err.message : err);
+      } finally {
+        results.push(result);
+        fs.appendFileSync(probePath, `${JSON.stringify(result, null, 0)}\n`, "utf8");
+        if (page) page.close();
+        if (pageInfo && pageInfo.id) await closePage(base, pageInfo.id);
       }
-    } catch (err) {
-      result.status = "error";
-      result.error = String(err && err.message ? err.message : err);
-    } finally {
-      results.push(result);
-      fs.appendFileSync(probePath, `${JSON.stringify(result, null, 0)}\n`, "utf8");
-      if (page) page.close();
-      if (pageInfo && pageInfo.id) await closePage(base, pageInfo.id);
+      if (["downloaded", "download_incomplete_timeout"].includes(result.status)) {
+        writeTsv(queuePath, queueRows, queueHeaders);
+      }
+      if (stopBatch) break;
+      await sleep(args.interItemSleepMs);
     }
-    if (["downloaded", "download_incomplete_timeout"].includes(result.status)) {
-      writeTsv(queuePath, queueRows, queueHeaders);
+  } finally {
+    if (customDownloadBehaviorSet) {
+      try {
+        if (browser.ws?.readyState !== WebSocket.OPEN) {
+          throw new Error("CDP connection is no longer open");
+        }
+        await browser.call("Browser.setDownloadBehavior", { behavior: "default" }, 10000);
+      } catch (err) {
+        console.warn("Warning: could not restore default download behavior. Check the browser's default download directory.", String(err));
+      }
     }
-    if (stopBatch) break;
-    await sleep(args.interItemSleepMs);
+    browser.close();
   }
-  browser.close();
   const summary = results.map(item => ({
     index: item.index,
     title: item.title,

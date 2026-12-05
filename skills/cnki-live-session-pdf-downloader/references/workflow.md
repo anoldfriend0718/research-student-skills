@@ -1,4 +1,4 @@
-﻿# CNKI Live-Session PDF Workflow
+# CNKI Live-Session PDF Workflow
 
 ## Preconditions
 
@@ -23,7 +23,9 @@ Open `final_url` for each row and click the CNKI detail-page download button. Tr
 1. Start or confirm Chrome/Edge with a DevTools port, commonly `127.0.0.1:9222`.
 2. Let the user sign in to CNKI or the institution manually.
 3. Open a representative CNKI article detail page and confirm `PDF下载` or `CAJ下载` is visible.
-4. Keep that browser window open during the run.
+4. Keep the debug browser open and reserve its downloads for this batch. CDP Browser.setDownloadBehavior applies to the entire browser instance, including all tabs.
+5. Stop the batch immediately if the user needs to take over, download another file manually in the same browser, or handle an access gate. Wait for the process to exit before manual work.
+6. The script attempts to restore the default download behavior on exit or exception. After a restoration warning or forced termination, check the default download directory before using the browser again.
 
 Probe the port:
 
@@ -65,7 +67,7 @@ node scripts/cnki_edge_devtools_fetch.js `
 
 Use 6-8 seconds between rows. Increase `--download-wait-ms` for theses or large files.
 
-If a row reaches `download_incomplete_timeout`, stop the batch and audit before retrying. Slow downloads can otherwise be misassigned to the next row.
+The script stops on an incomplete download timeout or a recognized authorization/error page. Before retrying, audit the download directory and queue, and confirm the page authorization state.
 
 ## Validate
 

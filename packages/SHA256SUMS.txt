@@ -1,1 +1,15 @@
+2b8a5683c19097e056447ea110723b6dfcc9c52b7c32c14651f60dc91e5b36fd  chrome-form-filling-v0.4.0.zip
+9446789062c49a57965951c6e792c84e6aaefa7aa09f3006931e30d9a80b6f99  cnki-live-session-pdf-downloader-v0.4.0.zip
+fe8311d4bf18d78e902041d2dab63612ac4cb6c179708052f0cbf0969d928dd2  codex-handoff-v0.4.0.zip
+8e06f2ba6728fd90700f8d81203d5841bc52eac5e27e7bdd44d79141723b87b0  endnote-citation-audit-v0.4.0.zip
 f7e56a038cf2e7f331357495aa55c11f671f274a1f859df0b25c4af774cf71fd  linux-codex-setup-v0.1.0.zip
+49d80f6c1128ebbfbb4e56d538928cda5d780fcbd68e9b721a294ed1bcf2588b  literature-fulltext-fetcher-v0.4.0.zip
+a98caec8ce64f416427ae7cda8e79ae0c882a111bc0af4e1f1de8967784fb182  manuscript-revision-diff-v0.4.0.zip
+91d37d7a4a81fcf4b7fa50c4b22ed111b6a857e588214b372390b7b64d055060  markdown-report-to-word-v0.4.0.zip
+535b60d6c2c5466fcd973906f71017562b9c4daeed0943818a05230c6108b93b  nature-downloader-v0.4.0.zip
+52735af1f3aed10be08ed46bdddc21fe6139cd09dafaeb513570610ed361cee9  researchwiki-steward-v0.4.0.zip
+620d3ce9a78c3f902795cc98f8f77256458c0286c53079bcc901de16d79afd7a  sciencedirect-live-session-fetcher-v0.4.0.zip
+7938000653c350d21ac6c58a065f4ca4e9c37da34a5499618d71f0eec90231ec  web-access-v0.4.0.zip
+43321cd6e2006c43077500adffbaec54b3b74dd38aa7a1fe98e5391c7f64ee54  word-native-edit-v0.4.0.zip
+692d7779729b9aaabdaf17cdd8a91b8969d07ed2b8f9cf2ce8013bb57c6161ff  word-to-markdown-academic-v0.4.0.zip
+1cef48dec68001c8ca0abeaf900b33fab702accc365999cca7f037b350399632  xuqh-engineering-paper-writing-v0.4.0.zip

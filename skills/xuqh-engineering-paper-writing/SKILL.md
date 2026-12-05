@@ -11,7 +11,7 @@ description: Guide engineering-paper writing and revision using Qianghui Xu's gr
 
 先利用已有上下文辨认以下信息；只补问会实质影响当前产物的缺项，不要求填写一套开题表。
 
-- 当前要做转换、学习文献、提炼贡献、新稿组织、某节写作、局部润色、全文检查、返修还是交接？用户要求的是意见、候选文本，还是写入文件？
+- 当前要做转换、学习文献、提炼贡献、新稿组织、某节写作、出版短文或内容提要、局部润色、全文检查、返修还是交接？用户要求的是意见、候选文本，还是写入文件？
 - 本轮有效的文件和范围是什么？Methods、Results、SI 可各有当前稿；文件名的“最新”不自动高于作者确认。短段落任务不要求先读取整个项目历史。
 - 哪些是原稿结果、实际数据、模型预测、文献认识、工作假说或待验证内容？现成的术语、主线和修改决定是否仍有效？
 - 用户希望分步学写，还是直接得到重点意见和可用改稿？依据用户自述和请求调整，可随时切换；不按英语水平给学生贴标签。
@@ -31,6 +31,7 @@ description: Guide engineering-paper writing and revision using Qianghui Xu's gr
 | 从本篇结果及文献定位创新、组织新稿 | [knowledge-and-innovation.md](references/knowledge-and-innovation.md)：已支持贡献、候选解释与缺口；再读 [section-craft.md](references/section-craft.md) 形成主线与章节 |
 | 写某节、局部润色、评审全文逻辑或图文分工 | [section-craft.md](references/section-craft.md)：按当前范围给诊断、候选文字或派生稿 |
 | 段内/段间逻辑、综述概述与中心句、专题评述衔接本书、去防御性或修改判断 | [paragraph-logic-and-review.md](references/paragraph-logic-and-review.md)：逐句信息推进、段落承接与具体退修/停止条件 |
+| 出版短文或内容提要 | 依出版社或发布场景的体例和篇幅，从全稿或相关分章提炼主线与主要结论，按固定口径验字数。见[出版短文与内容提要](references/section-craft.md#出版短文与内容提要) |
 | 中英同步、回复审稿人、学生返稿或采用稿合入、书目去重与格式核对 | [revision-and-delivery.md](references/revision-and-delivery.md)：定位一致、归属清楚的修改与交付 |
 | 论文目录整理、当前稿/返修关系、项目记忆、TODO或Git范围治理 | [project-workbench.md](references/project-workbench.md)：根目录入口、连续记忆、审稿配套材料与精确Git清单；按需使用四份可复制模板 |
 | 涉及燃料电池、热化学储热、相变储热等物理推理 | [domain-checks.md](references/domain-checks.md)：只查相关领域和指标，保留尺度、口径、假设与验证范围 |

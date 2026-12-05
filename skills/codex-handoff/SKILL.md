@@ -11,7 +11,7 @@ Treat a handoff as executable state transfer, not a narrative summary. Preserve 
 
 ## Tool Discovery
 
-Before managing Codex tasks or handoffs, search for the relevant thread tools with `tool_search`. Load only the tools needed for the request:
+Discover the current host’s thread tools before managing a handoff. On a host with the general Codex tools, load the capabilities needed for the request.
 
 - `create_thread`: create a separate task only when the user explicitly asks for a new task.
 - `list_projects`: choose a project before `create_thread` for repository work.
@@ -20,7 +20,9 @@ Before managing Codex tasks or handoffs, search for the relevant thread tools wi
 - `send_message_to_thread`: send a follow-up prompt to an existing task.
 - `handoff_thread`: move another Codex task and its git state between checkout/worktree or hosts.
 - `get_handoff_status`: poll a `handoff_thread` operation with backoff.
-- `set_thread_title`, `set_thread_pinned`, `set_thread_archived`: use only when requested or directly needed by the workflow.
+- `set_thread_title`, `set_thread_pinned`, `set_thread_archived`: use only when the user explicitly requests the corresponding rename, pin, or archive action.
+
+In T3 Code, use `t3_thread_read` for inspection, `t3_thread_wait` for a requested wait, `t3_thread_send` for an authorized follow-up, and `t3_thread_launch` or `create_threads` only for an explicitly requested new top-level thread. Use `t3_thread_update` for an explicitly requested rename and `t3_thread_organize` for an explicitly requested pin or archive. Use the general tools listed above when those are the current host’s tools.
 
 Do not invent tool behavior. Read the loaded schema and follow its constraints, especially for self-handoff limits, host IDs, cursors, and project/worktree selection.
 
@@ -82,7 +84,7 @@ When updating, make targeted edits instead of rewriting the whole file unless th
 
 - Move completed next actions into `Current State` or `Commands and Verification`.
 - Replace stale pending statements with the current status, especially when the same item appears in multiple sections.
-- Preserve still-valid constraints, file paths, warnings, and future workflows.
+- Preserve still-valid constraints, file paths, warnings, and future workflows. Verify the source and scope of decisions, pauses, and limited authorizations before resuming.
 - Add new decisions with the reason and scope, not a transcript of the conversation.
 - Keep exact paths, line anchors, commands, observed outputs, and skipped checks.
 
@@ -92,11 +94,11 @@ For repository `HANDOFF.md` files, include the current dirty-worktree state and 
 
 ## Send or Transfer a Handoff
 
-When creating a new task, include the handoff as the initial prompt. For repository work, call `list_projects` first, choose the matching project, and follow the `create_thread` schema for `local` versus `worktree`. After creation, wait once for initial progress when useful and report the created task ID.
+When creating a new task, include the handoff as the initial prompt. Select the matching repository/project and follow the current host’s workspace options. On a host using `create_thread`, use `list_projects` to identify the project and choose the appropriate checkout scope. After creation, wait once for initial progress when useful and report the created task ID.
 
-When sending a handoff to an existing task, use `send_message_to_thread` with a direct continuation prompt. Include the handoff and a clear first action.
+When authorized to send a handoff to an existing task, use the host’s thread messaging tool and a direct continuation prompt. Include the handoff and a clear first action.
 
-When moving another task with `handoff_thread`, pass the target `threadId` and optional destination/follow-up prompt. Then call `get_handoff_status` with `afterRevision` and a 30000-60000 ms wait. Back off after unchanged status; do not spam polling or narrate unchanged snapshots.
+When the host supports workspace transfer, use its transfer tool for an authorized move. T3 Code’s `t3_thread_transfer` transfers conversation context. It does not move a checkout or its Git state. With `handoff_thread`, pass the target `threadId` and optional destination/follow-up prompt. Then call `get_handoff_status` with `afterRevision` and a 30000-60000 ms wait. Back off after unchanged status; do not spam polling or narrate unchanged snapshots.
 
 ## Read and Resume a Handoff
 
@@ -108,9 +110,9 @@ When given a handoff note, parse it into objective, state, artifacts, verificati
 - Re-read key files if the handoff may be stale.
 - Prefer continuing from the stated next action over summarizing completed work.
 
-When given a task/thread ID instead of a written handoff, use `read_thread` for recent turns. Set `includeOutputs` only when command/tool output is necessary, and keep `maxOutputCharsPerItem` bounded. Use cursors for older context only if the recent summary is insufficient.
+When given a task/thread ID instead of a written handoff, use the host’s thread reader for recent turns. Set `includeOutputs` only when command/tool output is necessary, and keep `maxOutputCharsPerItem` bounded. Use cursors for older context only if the recent summary is insufficient.
 
-If following task progress, prefer `wait_threads` with one target for a single task and carry forward the returned cursor. Do not repeatedly report unchanged commentary.
+If following task progress, use the host’s wait tool for the target task and carry forward the cursor where supported. Do not repeatedly report unchanged commentary.
 
 ## Quality Rules
 

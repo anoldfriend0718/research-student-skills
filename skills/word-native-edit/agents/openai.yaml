@@ -1,0 +1,4 @@
+interface:
+  display_name: "Word原生编辑与引用维护"
+  short_description: "保留审稿颜色与修订，支持MathType符号表、字体核查及编号文献维护"
+  default_prompt: "使用 $word-native-edit 在Word副本中修改内容，保留原位审稿颜色、高亮和所需修订；按用户偏好处理MathType公式及符号表，核查实际字体、字号和内部颜色，后台验证编号与EndNote文献。"

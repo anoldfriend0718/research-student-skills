@@ -22,7 +22,7 @@ Options:
   --url URL                     Initial URL. Default: https://www.sciencedirect.com/
   --direct-connection           Disable proxy for this Chrome process only.
   --disable-extensions          Disable extensions in this Chrome process.
-  --one-shot-profile            Create a timestamped temporary profile under runtime/.
+  --one-shot-profile            Create a timestamped temporary profile in the local runtime directory.
   -h, --help                    Show this help.
 USAGE
 }
@@ -79,14 +79,15 @@ if [[ ! -x "$chrome_binary" ]]; then
 fi
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-repo_root="$(cd "$script_dir/.." && pwd)"
+skill_root="$(cd "$script_dir/.." && pwd)"
+profile_root="$skill_root/runtime"
 
 if [[ -z "$clone_user_data_dir" ]]; then
   if [[ "$one_shot_profile" == "true" ]]; then
     stamp="$(date +"%Y%m%d_%H%M%S")"
-    clone_user_data_dir="$repo_root/runtime/chrome_profile_once_$stamp/User Data"
+    clone_user_data_dir="$profile_root/chrome_profile_once_$stamp/User Data"
   else
-    clone_user_data_dir="$repo_root/runtime/chrome_profile_clone/User Data"
+    clone_user_data_dir="$profile_root/chrome_profile_clone/User Data"
   fi
 fi
 

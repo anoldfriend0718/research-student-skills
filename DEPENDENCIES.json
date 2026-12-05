@@ -29,6 +29,21 @@
     "LibreOffice": "optional legacy vector conversion",
     "BrowserAct": "optional form browser provider",
     "selenium and websocket-client": "publisher live-session fetcher",
-    "linux-codex-setup": "Authorized SSH client; target Linux Python 3.6+ only for optional probe; shell fallback; Codex and bubblewrap chosen for target version"
+    "linux-codex-setup": "Authorized SSH client; target Linux Python 3.6+ only for optional probe; shell fallback; Codex and bubblewrap chosen for target version",
+    "python-docx, lxml, Pillow, and PyMuPDF": "Markdown report conversion and document/PDF audits",
+    "openpyxl and pypdf": "EndNote audit workbooks and optional PDF text indexing",
+    "@oai/artifact-tool": "optional Node workbook export for EndNote audit; Python exporter is standalone",
+    "Microsoft Word and EndNote Word plugin": "native editing, layout verification and live citations",
+    "MathType and pywin32": "Windows MathType conversion only"
+  },
+  "optional_skill_integrations": {
+    "literature-fulltext-fetcher": [
+      "cnki-live-session-pdf-downloader",
+      "sciencedirect-live-session-fetcher",
+      "nature-downloader"
+    ],
+    "codex-handoff": [
+      "xuqh-engineering-paper-writing"
+    ]
   }
 }

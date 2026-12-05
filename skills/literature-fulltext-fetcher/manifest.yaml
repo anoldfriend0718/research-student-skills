@@ -1,0 +1,30 @@
+name: literature-fulltext-fetcher
+axis: workflow
+workflows:
+  cnki-live-session:
+    delegate_skill: cnki-live-session-pdf-downloader
+    reference: references/workflow.zh-CN.md
+    description: CNKI PDF/CAJ via an authorized live browser session.
+  publisher-live-session:
+    delegate_skill: sciencedirect-live-session-fetcher
+    reference: references/workflow.md
+    description: Supported publisher PDF download via an authorized live browser session.
+  academic-metadata-fulltext:
+    delegate_skill: nature-downloader
+    reference: references/workflow.md
+    description: Full-text acquisition by DOI, exact title, PMID, or a supported public source.
+  reader-postprocess:
+    delegate_skill: null
+    reference: references/workflow.md
+    description: Read or translate material already available to the user.
+  manual-clarification:
+    delegate_skill: null
+    reference: references/routing-matrix.md
+    description: Clarify the intended source or action.
+always_load:
+  - references/routing-matrix.md
+  - references/workflow.zh-CN.md
+on_demand:
+  troubleshooting: references/troubleshooting.md
+  testing: references/testing.md
+  english_workflow: references/workflow.md

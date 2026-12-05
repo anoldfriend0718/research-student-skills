@@ -18,6 +18,9 @@ Web Access 的发布适配仅限：收窄自动选择范围以服务文献工作
 - [Pandoc](https://pandoc.org/)，以及 Python 的 pypandoc / pypandoc_binary 启动和分发包。
 - [MarkItDown](https://github.com/microsoft/markitdown)。
 - [Pillow](https://python-pillow.org/)、pypdf、pdfplumber、PyYAML、jsonschema。
+- python-docx、lxml、PyMuPDF、openpyxl，用于文档、PDF 和工作簿处理。
+- Microsoft Word、MathType、EndNote Word 插件与 pywin32，按原生文档操作需要准备。
+- `@oai/artifact-tool` 由可用的表格运行环境提供，用于可选的 Node 工作簿导出。独立安装可使用 openpyxl 导出。
 - [Selenium](https://www.selenium.dev/)、websocket-client。
 - [LibreOffice](https://www.libreoffice.org/)（旧图像转换可选）。
 - [BrowserAct](https://github.com/browser-act/skills)（网页表单的一种可选浏览器工具，未随包复制）。

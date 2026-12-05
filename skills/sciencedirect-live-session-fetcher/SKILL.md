@@ -9,7 +9,7 @@ description: Use when the user has lawful ScienceDirect/Elsevier, IEEE Xplore, o
 
 先读[会话、PDF阅读器与恢复判据](references/session-viewer-recovery.md)，再选择本运行面的下载入口。保留已有平台适配。
 
-Use this skill for the workflow where the browser session is the source of truth.
+Use this skill when full-text retrieval requires an authorized live session or downloads to disk. For public page inspection that needs neither, prefer the host browser (for example, `preview_*` in T3 Code) unless the user specifies a browser.
 
 This skill is appropriate when:
 
@@ -77,10 +77,12 @@ Do not use this skill for unrelated publishers or to create access the user does
 
 ## Commands
 
+Replace `<skill-root>` with the installed skill directory.
+
 Launch the recommended macOS Chrome session:
 
 ```bash
-bash ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/launch_chrome_clone_remote_debug_macos.sh \
+bash "<skill-root>/scripts/launch_chrome_clone_remote_debug_macos.sh" \
   --direct-connection \
   --disable-extensions \
   --one-shot-profile \
@@ -91,7 +93,7 @@ bash ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/launch_chrome_cl
 Launch a one-shot Chrome session for a specific DOI:
 
 ```bash
-bash ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/launch_chrome_clone_remote_debug_macos.sh \
+bash "<skill-root>/scripts/launch_chrome_clone_remote_debug_macos.sh" \
   --direct-connection \
   --disable-extensions \
   --one-shot-profile \
@@ -102,7 +104,7 @@ bash ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/launch_chrome_cl
 Probe the live session:
 
 ```bash
-python3 ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/attach_sciencedirect_remote_debug.py \
+python3 "<skill-root>/scripts/attach_sciencedirect_remote_debug.py" \
   --browser chrome \
   --debugger-address 127.0.0.1:9222
 ```
@@ -110,7 +112,7 @@ python3 ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/attach_scienc
 Run the serial batch:
 
 ```bash
-bash ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/run_devtools_sciencedirect_fetch_macos.sh \
+bash "<skill-root>/scripts/run_devtools_sciencedirect_fetch_macos.sh" \
   --input-csv /path/to/input.csv \
   --out-dir /path/to/out-dir \
   --inter-item-sleep-seconds 6
@@ -119,7 +121,7 @@ bash ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/run_devtools_sci
 Run a mixed-publisher Firefox batch:
 
 ```bash
-python3 ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/firefox_sciencedirect_serial_fetch.py \
+python3 "<skill-root>/scripts/firefox_sciencedirect_serial_fetch.py" \
   --input-csv /path/to/input.csv \
   --out-dir /path/to/out-dir \
   --manual-ready-timeout 300 \
@@ -130,6 +132,7 @@ python3 ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/firefox_scien
 ## Guardrails
 
 - Stay inside the user's authorized session. Do not try to bypass access controls.
+- Exclude the `runtime` directory inside the skill root from packaging, version control, mirroring, and synchronization. It stores local browser profiles and may contain signed-in session data.
 - The Chrome, Edge, or Firefox window with the live session must remain open during the run.
 - `--one-shot-profile` creates a temporary dedicated Chrome user-data directory for this launched session only. It does not modify global browser profile state, and closing that Chrome window ends the effect.
 - If the session is still on a bot verification page, stop and let the user finish it manually.

@@ -2,6 +2,8 @@
 
 ## 核心原则
 
+只查看公开页面且无需登录态或落盘下载时，优先使用宿主浏览器。用户指定浏览器时按其要求接入。
+
 这套 skill 复用用户已经合法登录、已经通过验证的真实 Chrome 或 Edge 浏览器会话。它不会创建新的访问权限，也不应被用于绕过订阅、验证码、机构认证或出版社访问控制。
 
 优先把它理解为“浏览器会话内的串行 PDF 自动保存器”：如果当前浏览器能看到文章页，并且页面暴露了 PDF metadata、PDF 按钮、HTML viewer 或 PDF delivery endpoint，脚本才有机会下载。
@@ -27,7 +29,7 @@
 
 ```csv
 number,doi,title,note
-1,10.1002/ese3.506,Quantification of low-temperature oxidation of light oil and its SAR fractions with TG-DSC and TG-FTIR analysis,https://scijournals.onlinelibrary.wiley.com/doi/10.1002/ese3.506
+1,<doi>,<article title>,<publisher article URL>
 ```
 
 经验规则：
@@ -39,6 +41,8 @@ number,doi,title,note
 
 ## Windows Edge 推荐流程
 
+命令中的 `<skill-root>` 指技能的实际安装路径。技能根目录下的 `runtime` 保存本地浏览器配置，可能含登录态，须排除在打包、版本管理、镜像和同步之外。
+
 在 PowerShell 中先临时允许当前窗口执行脚本：
 
 ```powershell
@@ -48,7 +52,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 启动独立 Edge 会话：
 
 ```powershell
-$skill = "$HOME\.codex\skills\sciencedirect-live-session-fetcher"
+$skill = "<skill-root>"
 
 & "$skill\scripts\launch_edge_clone_remote_debug.ps1" `
   -OneShotProfile `
@@ -70,7 +74,7 @@ $skill = "$HOME\.codex\skills\sciencedirect-live-session-fetcher"
 每个新出版社或新网络环境先运行一篇：
 
 ```powershell
-$skill = "$HOME\.codex\skills\sciencedirect-live-session-fetcher"
+$skill = "<skill-root>"
 
 py "$skill\scripts\devtools_sciencedirect_serial_fetch.py" `
   --input-csv "C:\papers\input.csv" `

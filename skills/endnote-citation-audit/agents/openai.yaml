@@ -1,0 +1,4 @@
+interface:
+  display_name: "EndNote 引文核查"
+  short_description: "用本地 EndNote 导出与 PDF 核查论文和专著中的候选引文"
+  default_prompt: "使用 $endnote-citation-audit 核查此 DOCX 中需引用的论断，并用我提供的 EndNote 导出和本地 PDF 匹配已确认的论断。"

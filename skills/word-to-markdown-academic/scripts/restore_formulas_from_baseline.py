@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
+from itertools import zip_longest
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -28,8 +30,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--allow-unmatched",
         action="store_true",
-        help="Write output even when candidate/equation counts do not match exactly.",
+        help="Write a diagnostic draft when counts differ, keeping unmatched image placeholders.",
     )
+    parser.add_argument("--json-report", type=Path, help="Write a JSON copy of the restore summary.")
     return parser.parse_args()
 
 
@@ -101,10 +104,12 @@ def is_formula_candidate(line: str, prev_line: str, next_line: str, in_figure: b
     return False
 
 
-def extract_equations(baseline: Path) -> list[str]:
-    text = baseline.read_text(encoding="utf-8")
-    equations = [match.group(0).strip() for match in DISPLAY_MATH_RE.finditer(text)]
-    return equations
+def extract_equations(text: str) -> list[str]:
+    return [match.group(0).strip() for match in DISPLAY_MATH_RE.finditer(text)]
+
+
+def tag_sequence(equations: list[str]) -> list[str]:
+    return [tag for equation in equations for tag in TAG_RE.findall(equation)]
 
 
 def candidate_indices(lines: list[str]) -> list[int]:
@@ -144,21 +149,11 @@ def restore_formulas(
     lines: list[str],
     indices: list[int],
     equations: list[str],
-    drop_extra_candidates: bool = False,
-) -> tuple[list[str], int, int]:
+) -> list[str]:
     output: list[str] = []
-    index_set = set(indices)
-    replacement_for: dict[int, str] = {}
-    replace_count = min(len(indices), len(equations))
-    for pos, idx in enumerate(indices[:replace_count]):
-        replacement_for[idx] = equations[pos]
-    if len(equations) > len(indices) and indices:
-        last_idx = indices[-1]
-        extra = "\n\n".join(equations[len(indices) :])
-        replacement_for[last_idx] = replacement_for[last_idx] + "\n\n" + extra
-
-    restored = 0
-    removed_extra = 0
+    # A baseline equation without a candidate has no position in the fresh document.
+    replacement_for = dict(zip(indices, equations))
+    unmatched_indices = set(indices[len(replacement_for):])
     for idx, line in enumerate(lines):
         if idx in replacement_for:
             while output and is_horizontal_artifact(output[-1]):
@@ -168,50 +163,66 @@ def restore_formulas(
                 output.append("")
             output.extend(block.splitlines())
             output.append("")
-            restored += block.count("$$") // 2
             continue
-        if idx in index_set:
-            if drop_extra_candidates:
-                while output and is_horizontal_artifact(output[-1]):
-                    output.pop()
-                if output and output[-1].strip():
-                    output.append("")
-                removed_extra += 1
-                continue
-            # Extra formula-like image beyond the available baseline equations. Keep it.
+        if idx in unmatched_indices:
             output.append(line)
             continue
         if output and output[-1] == "" and is_horizontal_artifact(line):
             continue
         output.append(line)
-    return output, restored, removed_extra
+    return output
 
 
 def main() -> None:
     args = parse_args()
     fresh = args.fresh.resolve()
     baseline = args.baseline.resolve()
-    equations = extract_equations(baseline)
+    if args.json_report and args.json_report.resolve() in {fresh, baseline, args.output.resolve()}:
+        raise SystemExit("--json-report must use a path distinct from --fresh, --baseline and --output")
+
+    equations = extract_equations(baseline.read_text(encoding="utf-8"))
     lines = fresh.read_text(encoding="utf-8").splitlines()
     indices = candidate_indices(lines)
     if not args.allow_unmatched and len(indices) != len(equations):
         raise SystemExit(
             f"candidate/equation count mismatch: candidates={len(indices)} equations={len(equations)}"
         )
-    restored_lines, restored, removed_extra = restore_formulas(
-        lines,
-        indices,
-        equations,
-        drop_extra_candidates=args.allow_unmatched and len(indices) > len(equations),
-    )
-    text = "\n".join(restored_lines).replace("\n\n\n", "\n\n").rstrip() + "\n"
+    restored_lines = restore_formulas(lines, indices, equations)
+    text = "\n".join(restored_lines).replace("\n\n\n", "\n\n").rstrip("\n") + "\n"
+    restored = min(len(indices), len(equations))
+    preserved_lines = [idx + 1 for idx in indices[restored:]]
+    baseline_tags = tag_sequence(equations)
+    output_tags = tag_sequence(extract_equations(text))
+    tag_differences = [
+        {"position": position, "baseline": expected, "output": observed}
+        for position, (expected, observed) in enumerate(zip_longest(baseline_tags, output_tags), 1)
+        if expected != observed
+    ]
+
+    summary = {
+        "output": str(args.output),
+        "baseline_equations": len(equations),
+        "formula_candidates": len(indices),
+        "restored_equations": restored,
+        "removed_extra_candidates": 0,  # Keep the existing summary key for callers.
+        "preserved_unmatched_placeholders": len(preserved_lines),
+        "preserved_placeholder_source_lines": preserved_lines,
+        "unplaced_baseline_equations": len(equations) - restored,
+        "tag_sequence_match": baseline_tags == output_tags,
+        "tag_sequence_differences": tag_differences,
+        "baseline_tag_sequence": baseline_tags,
+        "output_tag_sequence": output_tags,
+    }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(text, encoding="utf-8", newline="\n")
+    if args.json_report:
+        args.json_report.parent.mkdir(parents=True, exist_ok=True)
+        args.json_report.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+
     print(f"output={args.output}")
-    print(f"baseline_equations={len(equations)}")
-    print(f"formula_candidates={len(indices)}")
-    print(f"restored_equations={restored}")
-    print(f"removed_extra_candidates={removed_extra}")
+    for key, value in summary.items():
+        if key not in {"output", "baseline_tag_sequence", "output_tag_sequence"}:
+            print(f"{key}={json.dumps(value)}")
     if len(indices) != len(equations):
         print(f"warning=count_mismatch candidates={len(indices)} equations={len(equations)}")
 

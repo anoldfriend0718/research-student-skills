@@ -15,11 +15,14 @@ if (-not (Test-Path -LiteralPath $EdgeBinary)) {
     throw "Edge binary not found: $EdgeBinary"
 }
 
-if ($OneShotProfile -and [string]::IsNullOrWhiteSpace($CloneUserDataDir)) {
-    $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
-    $CloneUserDataDir = Join-Path (Join-Path $PSScriptRoot "..") "runtime\edge_profile_once_$stamp\User Data"
-} elseif ([string]::IsNullOrWhiteSpace($CloneUserDataDir)) {
-    $CloneUserDataDir = Join-Path (Join-Path $PSScriptRoot "..") "runtime\edge_profile_clone\User Data"
+if ([string]::IsNullOrWhiteSpace($CloneUserDataDir)) {
+    $profileRoot = Join-Path (Split-Path -Parent $PSScriptRoot) 'runtime'
+    $profileName = 'edge_profile_clone'
+    if ($OneShotProfile) {
+        $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
+        $profileName = "edge_profile_once_$stamp"
+    }
+    $CloneUserDataDir = Join-Path (Join-Path $profileRoot $profileName) 'User Data'
 }
 
 New-Item -ItemType Directory -Force -Path $CloneUserDataDir | Out-Null

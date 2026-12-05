@@ -12,7 +12,7 @@ This skill is designed for CNKI detail-page workflows where command-line request
 ## Core Rules
 
 - Stay inside the user's authorized browser session. Do not bypass login, CAPTCHA, payment, institutional entitlement, or download restrictions.
-- Let the user complete all manual authentication steps. Stop if the page shows a CAPTCHA, institutional login, no entitlement, or other access gate.
+- Let the user complete manual authentication. Stop the batch immediately if the user needs to take over or manually download another file in the same browser, or if a CAPTCHA, login, entitlement, or other access gate appears. Wait for the batch to exit before starting manual work.
 - Open CNKI article detail pages and click the page's `PDF下载` or `CAJ下载` control. Do not rely on bare direct `bar.cnki.net` URLs as durable download links.
 - Start with `--limit 1` for a new queue or browser session. Scale only after one file is saved and verified as PDF/CAJ/KDH rather than HTML.
 - Treat slow downloads as high risk. If a download is still in progress at timeout, stop the batch and audit before continuing.
@@ -34,10 +34,11 @@ The script opens `final_url` and clicks the CNKI detail-page download button. It
 
 1. Read [references/workflow.zh-CN.md](references/workflow.zh-CN.md) for Chinese operational guidance, or [references/workflow.md](references/workflow.md) for English guidance.
 2. Confirm Chrome or Edge is already open with remote debugging, usually `127.0.0.1:9222`, and that the user has completed CNKI/institutional authorization.
-3. Run a single-row probe with [scripts/cnki_edge_devtools_fetch.js](scripts/cnki_edge_devtools_fetch.js).
+3. Reserve the debug browser instance's download behavior exclusively for the batch. [The download script](scripts/cnki_edge_devtools_fetch.js) uses CDP `Browser.setDownloadBehavior` across the entire browser instance. Start with a single-row probe.
 4. Validate the saved file with [scripts/validate_cnki_downloads.py](scripts/validate_cnki_downloads.py).
 5. Continue in small batches with a 6-8 second inter-item delay and a long enough download timeout.
-6. Re-run validation and inspect any `download_incomplete_timeout`, `auth_or_error_page`, `no_download_link`, or `download_failed_or_non_document` rows before retrying.
+6. On batch completion or an exception, the script attempts to restore the browser's default download behavior. If it warns that restoration failed, or if the process was forcibly terminated, check the browser's default download directory before resuming use.
+7. Re-run validation and inspect any `download_incomplete_timeout`, `auth_or_error_page`, `no_download_link`, or `download_failed_or_non_document` rows before retrying.
 
 ## Commands
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Literature Fulltext Fetcher"
+  short_description: "Route literature full-text and PDF workflows"
+  default_prompt: "Use $literature-fulltext-fetcher to choose the right full-text or PDF workflow for this literature request."

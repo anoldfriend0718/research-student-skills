@@ -68,7 +68,7 @@ pandoc input.docx --extract-media=. -t markdown+tex_math_dollars -o output.pando
    - For a bundled DOCX converter with an explicit output directory, use `python scripts/convert_docx.py INPUT.docx -o OUTPUT.md`. Optional legacy WMF/EMF conversion still requires LibreOffice or a supported image backend.
    - Treat MarkItDown as the prose source, Pandoc as the structure/media source, and DOCX OOXML as the layout authority when multi-panel figures or transparent tables are involved.
    - If MarkItDown output is mojibake-heavy or dominated by `data:image` placeholders while Pandoc preserves readable Chinese text and local media numbering, use Pandoc as the final Markdown base and keep MarkItDown only as a failed comparator.
-   - Legacy external converters may return only a short log while still producing converted `.png` files for legacy WMF formulas in the source-side media folder. In that case, treat it as a media-conversion helper, copy only the derived PNGs needed for the output media directory, and do not treat the log as manuscript text.
+   - If `word2latex-docx-md.cmd` returns only a log for legacy WMF formulas, see [legacy formula media](references/conditional-conversion-workflows.md#legacy-formula-media).
 
 3. Inspect DOCX structure when Markdown layout looks wrong.
    - If images appear scattered, duplicated, huge, or separated from captions, inspect `word/document.xml` and `word/_rels/document.xml.rels` inside the DOCX.
@@ -148,13 +148,7 @@ rg -n "\\\\\[[0-9, -]+\\\\\]|\\\\\[[A-Za-z]\\\\\]|\\x{922D}\?|\\x{9225}\?|\\x{80
    - Compare the caption panel list, the Pandoc/MarkItDown image order, and the DOCX table rows/cells.
    - Generate one composite PNG per multi-panel figure, e.g. `fig06_composite.png`, `figS1_composite.png`, and reference only that composite image in Markdown.
    - Preserve panel order from the DOCX table whenever available.
-   - Use common academic layouts:
-     - 2 panels: 1x2.
-     - 3 panels: 2 on top and 1 centered below, or follow DOCX rows.
-     - 4 panels: 2x2.
-     - 6 panels: 2x3 or 3x2 according to DOCX rows.
-     - Mixed rows: keep logical reading order and reduce blank cells when Word used an empty transparent cell only for positioning.
-   - If a single wide image was used as a row-spanning or column-spanning panel, center it at a controlled width instead of stretching it across the full composite.
+   - When choosing a panel grid or handling mixed rows and spans, see [panel layout and preview dimensions](references/conditional-conversion-workflows.md#panel-layout-and-preview-dimensions).
    - If a source media file is duplicated in a layout table, verify whether it is a true repeated panel or a converter artifact before removing it.
    - Inspect at least the user-flagged figures visually after composing.
 
@@ -164,11 +158,7 @@ rg -n "\\\\\[[0-9, -]+\\\\\]|\\\\\[[A-Za-z]\\\\\]|\\x{922D}\?|\\x{9225}\?|\\x{80
    - If content is close to an image edge, keep that original edge rather than shaving a few pixels.
    - If a crop removes useful labels, regenerate from the original image with larger padding or use the untrimmed original.
    - For Markdown previews, prefer `_display.png` files over Markdown width attributes. Width attributes are inconsistently rendered across VS Code, Obsidian, GitHub, and Pandoc.
-   - Use practical display widths:
-     - Single ordinary figures: about 900-1100 px wide.
-     - 1x2 or 2x2 composites: about 1200-1400 px wide.
-     - Large multi-panel composites: about 1200-1500 px wide, with tall figures made narrower if necessary.
-   - Avoid leaving images wider than necessary just because the raw extracted asset is high resolution.
+   - For display-width starting points, see [panel layout and preview dimensions](references/conditional-conversion-workflows.md#panel-layout-and-preview-dimensions).
 
 12. Repair headings and manuscript structure.
    - Convert bold pseudo-headings to Markdown headings.
@@ -191,12 +181,11 @@ rg -n "\\\\\[[0-9, -]+\\\\\]|\\\\\[[A-Za-z]\\\\\]|\\x{922D}\?|\\x{9225}\?|\\x{80
    - If using a formula manifest, run `scripts/audit_markdown_conversion.py --strict output.md --formula-manifest manifest.json --json-report _conversion_work/<run_id>/reports/audit.json`.
    - If a Chinese thesis still contains Word field anchors, formula-image rows, or raw table border lines, run `scripts/repair_word_layout_markdown.py input.md -o output.md --formula-manifest manifest.json` before the final audit. The manifest should contain only verified formula transcriptions for that manuscript.
    - For regression testing of known-good converted manuscripts, run `scripts/audit_markdown_conversion.py --strict output.md` so warning-level symbol, citation, and layout residues fail the regression instead of being silently accepted.
-   - For end-to-end regression, rerun DOCX conversion and compare against a known-good Markdown baseline with `scripts/e2e_docx_regression.py --case NAME DOCX BASELINE_MD --output-dir REGRESSION_DIR`. On Windows, prefer `py -3` or a tool virtual-environment Python instead of the Microsoft Store `python.exe` shim.
-   - If fresh converter output fails because of deterministic Pandoc/Word residues, run `scripts/postprocess_markdown_conversion.py fresh.md -o fresh.processed.md --aggressive-symbols`, then audit and compare `fresh.processed.md`. This postprocessor is allowed to repair plain and linked citations, reference-type markers, pipe-table header/delimiter order, image size attributes, grid tables, common italic variable fragments, and `.wmf/.emf/.tiff` image links, but it does not certify formula meaning.
-   - When rerunning regression against a known-good latest Markdown, formula-image placeholders may be restored from that baseline with `scripts/restore_formulas_from_baseline.py --fresh fresh.processed.md --baseline latest.md -o fresh.restored.md --allow-unmatched`. Treat this as baseline-assisted regression repair, not as independent formula OCR. Report that provenance explicitly.
-   - If a DOCX conversion leaves transparent figure-layout tables as many separate panel images, run `scripts/collapse_figure_image_blocks.py fresh.restored.md -o fresh.figure-collapsed.md` after formula restoration. This script only collapses image-only blocks immediately followed by `Fig.`/`Figure` captions; it does not certify equation or symbol meaning.
-   - Treat a fresh conversion with fewer display equation blocks or fewer `\tag{}` markers than the known-good baseline as a regression failure, even if no unclosed math block is present.
-   - Verify local images exist.
+   - For end-to-end regression, run `scripts/e2e_docx_regression.py --case NAME DOCX BASELINE_MD --output-dir REGRESSION_DIR` against the intended Markdown baseline. See [baseline regression details](references/conditional-conversion-workflows.md#baseline-regression).
+   - If deterministic Pandoc/Word residue causes regression failure, run `scripts/postprocess_markdown_conversion.py fresh.md -o fresh.processed.md --aggressive-symbols`, then audit and compare `fresh.processed.md`. See the [repair scope](references/conditional-conversion-workflows.md#baseline-regression).
+   - Restore verified formula-image positions from the intended baseline with `scripts/restore_formulas_from_baseline.py --fresh fresh.processed.md --baseline latest.md -o fresh.restored.md`. Use `--allow-unmatched` only for diagnosis. After restoration, compare the `\tag{}` sequence against the baseline and verify each equation position against the source. Keep the original image placeholder wherever a formula or position remains unverified. Report the baseline provenance.
+   - If transparent figure-layout tables still appear as separate panel images, run `scripts/collapse_figure_image_blocks.py fresh.restored.md -o fresh.figure-collapsed.md` after formula restoration. See [baseline regression details](references/conditional-conversion-workflows.md#baseline-regression).
+   - Treat fewer display equation blocks or any `\tag{}` sequence discrepancy against the known-good baseline as a regression failure, even when all math blocks are closed.
    - Verify the final Markdown contains no `data:image`, `image/x-wmf`, `.wmf`, `.emf`, `.tif`, or `.tiff` links.
    - Verify the final Markdown contains no escaped numeric citations such as `\[1\]`, escaped reference-type markers such as `\[J\]`, raw Pandoc grid-table borders such as `+---+`, dangling image attributes such as `{width=...}` or `height="..."`, or mojibake sentinels from step 7.
    - Verify the final Markdown contains no escaped linked citation groups such as `\[[1](#ref-1),[2](#ref-2)\]`, no pipe-table delimiter before its header, and no delimiter cell with fewer than three hyphens. The strict audit treats these as failures.
@@ -204,8 +193,8 @@ rg -n "\\\\\[[0-9, -]+\\\\\]|\\\\\[[A-Za-z]\\\\\]|\\x{922D}\?|\\x{9225}\?|\\x{80
    - Verify the final Markdown contains no KaTeX parse-hazard residues: non-display-line `$$`, `$...$<sub>` or `$...$<sup>`, italic/HTML math hybrids, literal `ParseError` text, or inline double subscripts.
    - Verify display formulas are tagged.
    - Verify that images are standalone figure blocks rather than embedded inside prose, table cells, or captions unless the manuscript intentionally uses an image table.
-   - Scan for grid-table artifacts, suspicious inline symbol patterns, and images missing from `media/`.
-   - Run `scripts/audit_conversion_workspace.py --main-dir <output_dir> --work-dir <output_dir>/_conversion_work/<run_id> --final-markdown <actual-markdown-basename.md> --strict` after moving process artifacts and raw vector media. Pass the actual basename explicitly; the script's legacy default is project-specific.
+   - Verify all local images exist, including assets referenced under `media/`, and scan for suspicious inline symbol patterns.
+   - Run `scripts/audit_conversion_workspace.py --main-dir <output_dir> --work-dir <output_dir>/_conversion_work/<run_id> --final-markdown <actual-markdown-basename.md> --strict` after moving process artifacts and raw vector media. Pass the actual output basename explicitly.
    - Visually inspect representative figures after image surgery: at minimum one single figure, one 1x2 figure, one 2x2 figure, and every user-flagged problematic figure.
    - Report unresolved risks explicitly, including any audit warnings known to be false positives.
 
@@ -228,21 +217,7 @@ When assembling PNG panels extracted from Word, composite their alpha channels o
 
 ## Chinese Project/Application Form Heuristics
 
-Use these rules for Chinese project applications, funding forms, task books, review forms, and other `.docx` documents dominated by merged Word tables and centered form fields.
-
-- Treat the DOCX table structure as the layout authority. These forms often store most content inside merged table cells, including long narrative sections, annual plans, budget tables, signatures, and review opinions.
-- Prefer Pandoc GFM/HTML-table output as the final base when MarkItDown preserves readable prose but loses table boundaries, merged cells, check boxes, signatures, or review-form layout. Keep MarkItDown only as a text comparator in that case.
-- Remove Pandoc `<colgroup>` blocks and width attributes such as `style="width:..."`, `width=...`, and image `height=...` when they only encode Word page layout. Preserve `text-align: center` for short labels, table headers, dates, signature fields, and other genuinely centered form fields.
-- Do not flatten true dense application-form tables into prose unless the user explicitly asks for a plain-text working copy. Preserve `<table>`, `rowspan`, `colspan`, and cell-level alignment for real form grids, budgets, personnel lists, schedules, signature boxes, and review forms.
-- Inspect alignment at both paragraph and cell/table levels. In these forms, visually centered content may come from a table cell or header-row convention rather than from each paragraph's `w:pPr/w:jc`. Do not assume paragraph-level OOXML alignment alone captures the rendered layout.
-- When Pandoc emits a single-cell narrative table as `<thead><tr><th>...long content...</th></tr></thead><tbody></tbody>` or `<table><tbody><tr><td>...long content...</td></tr></tbody></table>`, check whether the table is merely a bordered content box. For a readable Markdown working copy, remove the outer one-cell table and convert the inner HTML paragraphs to ordinary Markdown paragraphs. Preserve any nested real data tables inside that content.
-- When a real form table contains one short label cell plus one wide merged cell containing long narrative prose, such as "project summary", "research basis", "technical route", or "budget explanation", consider extracting the long prose from the table into normal Markdown under the label while keeping the surrounding metadata/form table. This produces a more readable working copy than leaving long prose constrained by a table cell.
-- Do not center-align or table-wrap long narrative body cells merely because Word displayed a merged table cell or because Pandoc inferred a header cell. A long paragraph inside a table cell wraps as visually disconnected lines in Markdown/HTML previews. Keep long body prose, literature review, research content, methods, budget explanation, and technical-route paragraphs as normal Markdown paragraphs unless the user explicitly asks for full-form visual fidelity.
-- Preserve truly bold section labels with `<strong>` or Markdown bold, but avoid making long body paragraphs bold merely because Pandoc put them in `<th>`. Verify boldness from run/style information or visual evidence before retaining full-cell bold.
-- For cover pages and standalone centered body paragraphs such as document titles, dates, "填写说明", and review-list headings, use explicit HTML alignment (`<h1 align="center">...</h1>` or `<p align="center">...</p>`) when ordinary Markdown headings would lose the Word alignment.
-- Keep scanned signatures, seals, review pages, and handwritten approval images as local image files referenced from `media/`. Inspect at least one such image visually and do not OCR or rewrite its approval content unless the user explicitly requests it.
-- On Windows, avoid embedding Chinese paths directly inside piped Python scripts when console encoding is uncertain. Pass source and output paths through task-specific environment variables and set `PYTHONIOENCODING=utf-8` when printing Chinese diagnostics.
-- After cleanup, audit for leftover Word/Pandoc layout residue: raw `+---+` grid borders, `simple_table_border`, `<colgroup>`, dangling width/height attributes, broken bold line artifacts such as `**\`, missing local images, and mojibake or replacement characters.
+For Chinese project applications, funding forms, task books, review forms, or other DOCX files dominated by merged tables and centered fields, read [project and application forms](references/conditional-conversion-workflows.md#chinese-projectapplication-form-heuristics).
 
 ## Useful Scripts
 

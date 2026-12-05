@@ -1,5 +1,7 @@
 # Workflow
 
+Replace `<skill-root>` with the installed skill directory. For public page inspection that needs neither a signed-in session nor a download to disk, prefer the host browser unless the user specifies another one. Exclude the local `runtime` directory from packaging, version control, mirroring, and synchronization.
+
 ## 1. Prepare a dedicated Chrome session on macOS
 
 Use the launcher script to start Chrome with:
@@ -11,7 +13,7 @@ Use the launcher script to start Chrome with:
 Recommended command:
 
 ```bash
-bash ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/launch_chrome_clone_remote_debug_macos.sh \
+bash "<skill-root>/scripts/launch_chrome_clone_remote_debug_macos.sh" \
   --direct-connection \
   --disable-extensions \
   --one-shot-profile \
@@ -44,7 +46,7 @@ The serial fetcher depends on the live browser session. If you close the window,
 Use the probe when you want a quick yes/no check before a full batch:
 
 ```bash
-python3 ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/attach_sciencedirect_remote_debug.py \
+python3 "<skill-root>/scripts/attach_sciencedirect_remote_debug.py" \
   --browser chrome \
   --debugger-address 127.0.0.1:9222 \
   --url "https://www.sciencedirect.com/science/article/pii/S0886779824005960?via%3Dihub"
@@ -61,7 +63,7 @@ For Windows Edge, add `--browser edge`.
 ## 4. Run the batch fetch
 
 ```bash
-bash ~/.codex/skills/sciencedirect-live-session-fetcher/scripts/run_devtools_sciencedirect_fetch_macos.sh \
+bash "<skill-root>/scripts/run_devtools_sciencedirect_fetch_macos.sh" \
   --input-csv ./examples/input-template.csv \
   --out-dir ./out/run-001 \
   --page-wait-seconds 8 \

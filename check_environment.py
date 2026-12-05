@@ -1,6 +1,5 @@
 """Read-only checks: no downloads, browser launches, or credential inspection."""
 import importlib.util
-from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -19,11 +18,26 @@ def main() -> int:
         except OSError:
             pass
     print("Pandoc:", pandoc or "MISSING: install Pandoc or pypandoc_binary")
-    for module, purpose in [("PIL", "image cleanup"), ("markitdown", "optional text conversion"),
-                            ("pypdf", "PDF checks"), ("pdfplumber", "PDF extraction"),
-                            ("yaml", "downloader settings"), ("jsonschema", "settings validation"),
-                            ("selenium", "Firefox live session"), ("websocket", "publisher DevTools")]:
-        print(f"{module}: {'available' if importlib.util.find_spec(module) else 'not installed'} ({purpose})")
+    runtime_modules = {
+        "PIL": "image cleanup and report figures",
+        "markitdown": "optional text conversion",
+        "pypdf": "PDF checks and EndNote evidence indexing",
+        "pdfplumber": "PDF extraction",
+        "yaml": "downloader settings",
+        "jsonschema": "settings validation",
+        "selenium": "Firefox live session",
+        "websocket": "publisher DevTools",
+        "docx": "report conversion and EndNote audit",
+        "lxml": "report conversion and MathType preparation",
+        "pymupdf": "report/PDF audit and page rendering",
+        "openpyxl": "EndNote audit workbooks",
+    }
+    if sys.platform == "win32":
+        runtime_modules["win32com"] = "optional Windows MathType automation"
+    for module, purpose in runtime_modules.items():
+        status = "available" if importlib.util.find_spec(module) else "not installed"
+        print(f"{module}: {status} ({purpose})")
+    print("For native document workflows, verify Word, MathType and EndNote in the target environment.")
     print("Browser login and institutional entitlement must be checked in the user's browser.")
     print("No browser settings or user credentials were read or changed.")
     return 0

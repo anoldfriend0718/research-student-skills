@@ -21,7 +21,7 @@
 | 工具与协作 | [chrome-form-filling](skills/chrome-form-filling/SKILL.md) | 按来源材料查询、导出或填写表单，暂存后刷新核对 |
 | 工具与协作 | [codex-handoff](skills/codex-handoff/SKILL.md) | 保存当前目标、文件状态、已验证结果和待办事项 |
 | 工具与协作 | [linux-codex-setup](skills/linux-codex-setup/SKILL.md) | 部署或排查 Linux/CentOS 上的 Codex，验证模型调用及工具执行 |
-| 科研算力 | [cl001-lan-workflow-student](skills/cl001-lan-workflow-student/SKILL.md) | 用本人账户从工作站经局域网上传、提交 Slurm 作业和回传选定结果 |
+| 科研算力 | [slurm-case-workflow](skills/slurm-case-workflow/SKILL.md) | 用本人账户从工作站经局域网上传、提交 Slurm 作业和回传选定结果 |
 
 `nature` 沿用上游技能命名。全文获取取决于用户的实际访问权限和出版商服务。
 

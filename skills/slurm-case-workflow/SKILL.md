@@ -1,9 +1,9 @@
 ---
-name: cl001-lan-workflow-student
+name: slurm-case-workflow
 description: 从 WS-002 Linux 宿主经局域网上传算例到 CL-001 学生个人目录，提交或查询 Slurm 作业，并将选定结果回传工作站。适用于课题组学生使用自己的获准账户；不办理开账号、账号清理或网络配置。
 ---
 
-# WS-002 与 CL-001 算例工作流（学生版）
+# Slurm 算例传输与提交（学生版）
 
 ## 选择执行端
 
@@ -13,7 +13,7 @@ description: 从 WS-002 Linux 宿主经局域网上传算例到 CL-001 学生个
 
 ## 按用户交办的阶段执行
 
-在 WS-002 宿主使用 `bash ~/.codex/skills/cl001-lan-workflow-student/scripts/cl001.sh 子命令`。以下 `cl001.sh` 表示这个入口。
+先在 WS-002 宿主定位实际安装的技能目录，再用 `bash <宿主技能目录>/scripts/cl001.sh 子命令`。以下 `cl001.sh` 表示这个入口。
 
 | 子命令 | 用法与结果 |
 | --- | --- |

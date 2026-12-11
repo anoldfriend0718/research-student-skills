@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 SKILL_NAMES = {
     "chrome-form-filling",
-    "cl001-lan-workflow-student",
+    "slurm-case-workflow",
     "cnki-live-session-pdf-downloader",
     "codex-handoff",
     "endnote-citation-audit",

@@ -16,18 +16,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 SKILL_NAMES = {
+    "antigravity-operations",
     "chrome-form-filling",
-    "slurm-case-workflow",
     "cnki-live-session-pdf-downloader",
     "codex-handoff",
     "endnote-citation-audit",
+    "linux-browser-desktop",
     "linux-codex-setup",
+    "linux-workstation-setup",
     "literature-fulltext-fetcher",
     "manuscript-revision-diff",
     "markdown-report-to-word",
     "nature-downloader",
     "researchwiki-steward",
     "sciencedirect-live-session-fetcher",
+    "slurm-case-workflow",
+    "t3-code-environment-setup",
+    "tailscale-remote-access",
     "web-access",
     "word-native-edit",
     "word-to-markdown-academic",
@@ -103,7 +108,6 @@ class PublicationTests(unittest.TestCase):
         filenames = {
             name: f"{name}-v{data['bundle_version']}.zip" for name in SKILL_NAMES
         }
-        filenames["linux-codex-setup"] = "linux-codex-setup-v0.1.0.zip"
         self.assertEqual({path.name for path in package_dir.glob("*.zip")}, set(filenames.values()))
         checksums = (package_dir / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
         self.assertCountEqual(checksums, [

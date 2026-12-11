@@ -1,19 +1,22 @@
 ---
 name: slurm-case-workflow
-description: 从 WS-002 Linux 宿主经局域网上传算例到 CL-001 学生个人目录，提交或查询 Slurm 作业，并将选定结果回传工作站。适用于课题组学生使用自己的获准账户；不办理开账号、账号清理或网络配置。
+description: 从 Linux 工作站经已授权的局域网传输算例到 Slurm 集群的个人目录，预检、提交或查询作业，并回传选定结果。
 ---
 
-# Slurm 算例传输与提交（学生版）
+# Slurm 算例传输与提交
+
+
+如有本地私有工作站环境技能或 `~/.config/slurm-case-workflow/`，执行前先读取适用说明和配置；仅查看当前任务需要的非秘密字段。
 
 ## 选择执行端
 
-- **在 WS-002 Linux 宿主**执行随包工具 [cl001.sh](scripts/cl001.sh)。Windows 和 Podman 桌面可通过各自已配置的 SSH 入口发命令到 WS-002 宿主。算例和结果文件在两台 Linux 机器之间传输。文件现只在 Windows 或容器里时，先识别所在运行面和宿主可用路径，明确首次移交的路径和大小。
-- 使用**自己的**两端账户。工具默认使用宿主 SSH 别名 `cl001`，也可通过 `CL001_SSH_HOST` 指向本人已配置的别名。先核实 `ssh -G` 的目标、用户、密钥与 `ProxyJump`/`ProxyCommand`；集群端点应为管理员确认的局域网地址，账户应与本人一致。
-- 运行 `preflight` 核对两端主机、集群账户、`SSH_CONNECTION` 和双向 IPv4 选路。工具要求宿主直连局域网，默认网口为 `eno2`；遇到已获准的不同网口时，用 `CL001_LAN_DEVICE` 显式指定。若选路、免交互认证或主机指纹核对失败，先说明观察结果并停在传输前。维护 SSH 配置、交换机及账户由管理员另行处理。
+- **在 Linux 工作站宿主**执行随包工具 [cl001.sh](scripts/cl001.sh)。Windows 和 Podman 桌面可通过各自已配置的 SSH 入口发命令到工作站宿主。算例和结果文件在两台 Linux 机器之间传输。文件现只在 Windows 或容器里时，先识别所在运行面和宿主可用路径，明确首次移交的路径和大小。
+- 使用**自己的**两端账户。在宿主显式设置 `CL001_SSH_HOST` 为已配置的集群 SSH 别名。先核实 `ssh -G` 的目标、用户、密钥与 `ProxyJump`/`ProxyCommand`；集群端点应为管理员确认的局域网地址，账户应与本人一致。
+- 运行 `preflight` 核对两端主机、集群账户、`SSH_CONNECTION` 和双向 IPv4 选路。工具要求宿主直连局域网，须显式设置 `CL001_LAN_DEVICE` 为已获准使用的局域网网口。若选路、免交互认证或主机指纹核对失败，先说明观察结果并停在传输前。维护 SSH 配置、交换机及账户由管理员另行处理。
 
 ## 按用户交办的阶段执行
 
-先在 WS-002 宿主定位实际安装的技能目录，再用 `bash <宿主技能目录>/scripts/cl001.sh 子命令`。以下 `cl001.sh` 表示这个入口。
+先在工作站宿主定位实际安装的技能目录，再用 `bash <宿主技能目录>/scripts/cl001.sh 子命令`。以下 `cl001.sh` 表示这个入口。
 
 | 子命令 | 用法与结果 |
 | --- | --- |
@@ -22,7 +25,7 @@ description: 从 WS-002 Linux 宿主经局域网上传算例到 CL-001 学生个
 | `check CASE [SCRIPT]` | 使用 `sbatch --test-only` 检查调度条件，默认脚本为 `job.slurm`。 |
 | `submit CASE [SCRIPT]` | 调用 `sbatch --parsable`，记录 Job ID。只在用户授权本次提交后执行。一个 `CASE` 对应一次提交，确认独立重跑时使用新 `CASE`。 |
 | `status JOB_ID` | 查 `squeue` 和 `sacct`。确认 `COMPLETED`、退出码 `0:0` 及预期结果日志；`squeue` 空表或 Job ID 本身不代表成功完成。 |
-| `fetch CASE DEST_DIR RESULT [...]` | 仅从集群回传列出的文件或目录，参数 `RESULT` 为算例目录内相对路径。目标为 WS-002 宿主上的新目录，保留相对路径。 |
+| `fetch CASE DEST_DIR RESULT [...]` | 仅从集群回传列出的文件或目录，参数 `RESULT` 为算例目录内相对路径。目标为工作站宿主上的新目录，保留相对路径。 |
 
 示例顺序为 `stage demo /path/to/prepared-case` → `check demo` → `submit demo` → `status JOB_ID` → `fetch demo /path/to/new-output results/log.txt`。占位路径和 Job ID 换成实际值。
 

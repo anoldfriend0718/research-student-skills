@@ -1,13 +1,13 @@
 # Linux Codex部署与排障
 
-版本：v0.1.0。供Agent使用的部署工作流，适用于新CentOS及其他Linux服务器；不是保证兼容所有系统的一键安装脚本。
+供 Agent 使用的 Linux/CentOS Codex CLI 部署与排障工作流。
 
 ## 能完成什么
 
 - 核验SSH目标、发行版、架构、内核、glibc、权限及既有安装；没有Python时用基础shell检查。
 - 按当前官方分发选择用户级安装和无头登录方式，按需配置独立网络与后台会话。
 - 分别验证认证、真实模型请求、普通隔离工具和只读边界，保留回退记录。
-- 用户明确需要时，再处理ChatGPT桌面和Dot设备接入。该能力取决于当前产品、账号和系统环境。
+- 区分宿主 CLI 与应用捆绑 CLI，按实际运行端验收 bwrap 隔离。
 
 ## 安装
 
@@ -30,6 +30,6 @@ python install.py --agent codex --only linux-codex-setup
 
 入口为[SKILL.md](SKILL.md)。新机器先读[首次部署流程](references/new-centos.md)，容器隔离问题参考[排障方法](references/bwrap-container.md)。`scripts/probe_linux.py`仅使用标准库，需要目标Linux已有Python3.6+；它不联网、不安装、不启动服务，也不检查登录凭据。
 
-[匿名CentOS8案例](references/centos8-case.md)记录真实测试，但未完成对所有CentOS版本的安装矩阵验证。musl包不能补齐旧内核能力；容器也共享宿主内核。旧系统的实际可用性以新目标上的测试为准。公开包不含原服务器地址、私人目录、账号缓存或安全策略安装脚本。
+目标机兼容性以实测为准。musl包不能补齐旧内核能力；容器也共享宿主内核。旧系统的实际可用性以新目标上的测试为准。公开包不含原服务器地址、私人目录、账号缓存或安全策略安装脚本。
 
 许可沿用仓库MIT License；包内附副本。官方文档与第三方产品名称不表示本技能获得官方认证。

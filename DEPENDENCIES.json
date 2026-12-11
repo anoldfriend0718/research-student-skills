@@ -35,7 +35,12 @@
     "@oai/artifact-tool": "optional Node workbook export for EndNote audit; Python exporter is standalone",
     "Microsoft Word and EndNote Word plugin": "native editing, layout verification and live citations",
     "MathType and pywin32": "Windows MathType conversion only",
-    "slurm-case-workflow": "On the workstation host: Bash, OpenSSH and iproute2; rsync on both hosts; Slurm client commands on the cluster; existing user-specific LAN access and SSH configuration"
+    "slurm-case-workflow": "On the workstation host: Bash, OpenSSH and iproute2; rsync on both hosts; Slurm client commands on the cluster; existing user-specific LAN access and SSH configuration",
+    "antigravity-operations": "Python 3.6+ standard library and an independently installed and authenticated native Antigravity ACP runtime",
+    "linux-browser-desktop": "Authorized Chrome with a configured Playwright MCP or CDP; guard uses Node.js, playwright-core with connectOverCDP noDefaults, and Python 3.8+; X11 branch uses libX11, xdotool and xprop",
+    "linux-workstation-setup": "Linux workstation; optional Python venv, rootless container runtime, and GNOME/Xorg with a supported remote desktop",
+    "tailscale-remote-access": "Tailscale on both endpoints; RustDesk or T3 Code; Python 3 standard library for the optional loopback relay",
+    "t3-code-environment-setup": "An official T3 Code desktop or CLI build; an installed and authenticated provider for a model run; optional existing SSH or Tailscale"
   },
   "optional_skill_integrations": {
     "literature-fulltext-fetcher": [

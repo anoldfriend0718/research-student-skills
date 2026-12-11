@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antigravity 运维与调用"
+  short_description: "部署升级 Antigravity，查询模型额度并排查认证与网络出口故障"
+  default_prompt: "使用 $antigravity-operations 检查当前运行面、可用模型和订阅额度，按我的请求部署或调用。"

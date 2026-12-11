@@ -2,16 +2,15 @@
 set -euo pipefail
 umask 077
 
-cluster=${CL001_SSH_HOST:-cl001}
-lan_device=${CL001_LAN_DEVICE:-eno2}
+cluster=${CL001_SSH_HOST:-}
+lan_device=${CL001_LAN_DEVICE:-}
 root=cl001-cases
-[[ $cluster =~ ^[[:alnum:]][[:alnum:]._-]*$ ]] || { echo 'CL001_SSH_HOST 必须是已有的 SSH 别名' >&2; exit 2; }
 ssh_options=(-o BatchMode=yes -o ConnectTimeout=8 -o ForwardAgent=no -o StrictHostKeyChecking=yes -o ProxyJump=none -o ProxyCommand=none)
 rsync_shell="ssh ${ssh_options[*]}"
 
 usage() {
     cat <<'HELP'
-在 WS-002 宿主运行以下命令
+在 Linux 工作站宿主设置 CL001_SSH_HOST 和 CL001_LAN_DEVICE 后运行
   cl001.sh preflight
   cl001.sh stage CASE INPUT_DIR
   cl001.sh check CASE [SCRIPT]
@@ -34,6 +33,9 @@ remote() {
 case_id() { [[ $1 =~ ^[[:alnum:]][[:alnum:]._-]{0,63}$ ]] || fail "无效的 CASE $1"; }
 
 verify_route() {
+    [[ -n $cluster ]] || fail '请先设置 CL001_SSH_HOST 为已有的集群 SSH 别名'
+    [[ -n $lan_device ]] || fail '请先设置 CL001_LAN_DEVICE 为工作站局域网网口'
+    [[ $cluster =~ ^[[:alnum:]][[:alnum:]._-]*$ ]] || fail 'CL001_SSH_HOST 必须是已有的 SSH 别名'
     local host route
     host=$(ssh "${ssh_options[@]}" -G "$cluster" 2>/dev/null | awk '$1 == "hostname" {print $2}')
     [[ $host =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'SSH 别名需解析为已确认的集群 IPv4 地址'

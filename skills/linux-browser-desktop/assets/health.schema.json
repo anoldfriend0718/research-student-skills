@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linux Browser Session Guard Read-only Health",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "checked_at",
+    "execution",
+    "browser",
+    "sites",
+    "health_stale",
+    "uncovered"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "checked_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "UTC time of last guard cycle; not a claim that every site authenticated successfully"
+    },
+    "health_stale": {
+      "type": "boolean",
+      "description": "When true, site authentication is rewritten to stale_unknown"
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "user",
+        "uid",
+        "hostname",
+        "pid"
+      ],
+      "properties": {
+        "user": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "integer"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "pid": {
+          "type": "integer"
+        }
+      }
+    },
+    "changes": {
+      "type": "object",
+      "description": "SHA256 of loaded guard, classifier and config"
+    },
+    "browser": {
+      "type": "object",
+      "required": [
+        "port_reachable",
+        "connected",
+        "state"
+      ],
+      "properties": {
+        "port_reachable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "sites": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "authentication",
+          "manual_verification"
+        ],
+        "properties": {
+          "reachable": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "http_status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "authentication": {
+            "enum": [
+              "authenticated_readonly",
+              "reauthentication_required",
+              "human_verification_required",
+              "unknown",
+              "stale_unknown"
+            ]
+          },
+          "institution_access": {
+            "enum": [
+              "not_verified",
+              "identity_visible_not_download_tested",
+              "institution_banner_visible_not_download_tested"
+            ]
+          },
+          "fulltext_download": {
+            "const": "not_tested"
+          },
+          "manual_verification": {
+            "enum": [
+              "required",
+              "may_be_required",
+              "not_observed",
+              "unknown"
+            ]
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "evidence_markers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "observed_location": {
+            "type": "string",
+            "description": "Origin/path only; no query, token, cookies or page contents"
+          },
+          "recovery": {
+            "type": "object",
+            "description": "Whether exactly one normal SSO/prefilled login action was attempted and its observed result"
+          },
+          "gateway_error": {
+            "type": "boolean",
+            "description": "Includes a visible 502 iframe inside a successful wrapper page"
+          },
+          "entry_route": {
+            "type": "string"
+          },
+          "entry_trace": {
+            "type": "array",
+            "description": "Bounded sanitized navigation observations, not full URLs or credentials"
+          }
+        }
+      }
+    },
+    "normal_allow": {
+      "type": "object",
+      "description": "Independent normal-UI watcher for the one exactly observed Chrome debugging dialog, not a generic Allow bypass"
+    },
+    "uncovered": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "policy": {
+      "type": "object"
+    },
+    "cycle_count": {
+      "type": "integer"
+    },
+    "interval_seconds": {
+      "type": "integer",
+      "minimum": 600
+    },
+    "recovery_evidence": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "Persistent real observed recovery evidence; an empty list proves no expired-session recovery",
+      "items": {
+        "type": "object",
+        "required": [
+          "site_id",
+          "observed_at",
+          "acceptance",
+          "explicit_expiry_observed",
+          "readonly_revisit_verified"
+        ],
+        "properties": {
+          "acceptance": {
+            "enum": [
+              "real_expiry_recovery_verified",
+              "login_recovery_verified_expiry_unproven",
+              "not_verified"
+            ]
+          },
+          "explicit_expiry_observed": {
+            "type": "boolean"
+          },
+          "readonly_revisit_verified": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

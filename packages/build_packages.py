@@ -30,16 +30,12 @@ def build_skill(skill: Path, bundle_version: str) -> Path:
     if skill.name in {"nature-downloader", "web-access"}:
         files.setdefault("THIRD_PARTY_NOTICES.md", ROOT / "THIRD_PARTY_NOTICES.md")
 
-    legacy_package = skill.name == "linux-codex-setup"
-    version = "0.1.0" if legacy_package else bundle_version
-    target = PACKAGES / f"{skill.name}-v{version}.zip"
-    # Preserve the existing release checksum when the Linux package payload is unchanged.
-    stamp = (2026, 11, 1, 0, 0, 0) if legacy_package else (1980, 1, 1, 0, 0, 0)
+    target = PACKAGES / f"{skill.name}-v{bundle_version}.zip"
     payload = BytesIO()
     with ZipFile(payload, "w") as archive:
         for name in sorted(files, key=str.casefold):
-            info = ZipInfo(f"{skill.name}/{name}", stamp)
-            info.create_system = 0 if legacy_package else 3
+            info = ZipInfo(f"{skill.name}/{name}", (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, archive_bytes(files[name]), compress_type=ZIP_DEFLATED)
     contents = payload.getvalue()

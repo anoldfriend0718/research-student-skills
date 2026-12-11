@@ -6,3 +6,5 @@
 *.md text eol=lf
 *.yaml text eol=lf
 *.ps1 text eol=crlf
+/skills/linux-browser-desktop/assets/health.schema.json text eol=lf
+/skills/linux-codex-setup/LICENSE text eol=lf

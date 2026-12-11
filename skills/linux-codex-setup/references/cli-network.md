@@ -8,16 +8,16 @@
 
 记录工具的实际解析路径，不只记录版本号。宿主的用户级CLI、桌面捆绑CLI和任务进程PATH可能不同；当前shell里`command -v codex`失败，不代表应用没有捆绑Codex。反之，宿主存在bwrap也不代表桌面任务能找到它。
 
-glibc优先用`getconf GNU_LIBC_VERSION`或`os.confstr('CS_GNU_LIBC_VERSION')`读取运行时版本。案例主机曾被Python的`platform.libc_ver()`符号扫描误报为2.3.4，运行时实际为2.28；不能根据该启发式结果选择安装包或升级系统。非glibc系统无法返回该值时，另行核验其实际libc。
+glibc优先用`getconf GNU_LIBC_VERSION`或`os.confstr('CS_GNU_LIBC_VERSION')`读取运行时版本。Python 的 `platform.libc_ver()` 可能从二进制符号误报版本，例如报告 2.3.4 而实际运行时为 2.28；不能根据该启发式结果选择安装包或升级系统。非glibc系统无法返回该值时，另行核验其实际libc。
 
 检查脚本中的代理变量只表示本次探测进程的环境：全部为false也不能证明包装脚本、后台或桌面没有代理。分别确认各执行入口，不打印完整环境。
 
 ## 安装与登录
 
-1. 官方入口：[CLI安装](https://learn.chatgpt.com/docs/cli)与[认证](https://learn.chatgpt.com/docs/auth?surface=cli)。2026-11-01页面提供macOS/Linux独立安装器及其他安装途径；执行时重新确认来源和参数。新CentOS先完成[首次部署检查](new-centos.md)，不要假设已安装Python或Node。
+1. 从[官方 Codex CLI 指南](https://learn.chatgpt.com/docs/codex/cli)选择当前平台的安装方式。Linux 可按官方页面使用独立安装器，也可在已有受支持的 Node.js 环境中选 npm。桌面应用捆绑的 CLI 随应用维护；安装或升级前先确认目标二进制、原安装来源和回退方式。新 CentOS 先完成[首次部署检查](new-centos.md)。
 2. 已有可用版本先查路径、包管理来源和配置。升级只在任务需要时进行，保留旧二进制/入口，避免覆盖PATH里另一个Codex。
 3. 按实际架构和libc选择官方包；发行包校验应与可信发布元数据比对，自己算出的hash只能记录完整性，不能单独证明真实性。包下载失败可用官方替代分发来源，不关闭TLS或签名验证。
-4. 用户级版本目录加入口便于回退；不要将案例主机的版本目录和包内路径当作通用安装规范。验证实际二进制和入口均返回正确版本。
+4. 用户级版本目录加入口便于回退；目录布局以该发行包和现有安装为准。验证实际二进制和入口均返回正确版本。
 5. 先看`codex login --help`。由用户完成官方认证；回调的localhost属于运行CLI/桌面的机器。无头机器只用当前版本支持的设备登录或必要的受控回调转发，不手工复制账号token。
 6. `codex login status`如该版本支持，可核验认证状态；避免把可能包含敏感信息的原始输出直接交付。随后分别验证真实模型调用与普通隔离工具执行，两者通过才算完整CLI部署可用。
 
@@ -26,7 +26,7 @@ glibc优先用`getconf GNU_LIBC_VERSION`或`os.confstr('CS_GNU_LIBC_VERSION')`�
 按DNS→TCP/TLS→HTTP→账号/工作区→模型请求顺序诊断，每层只采集必要状态和耗时。
 
 - 远端`127.0.0.1`指远端。通过SSH反向转发使用Windows代理仅是临时方案；客户端关闭会断开，不能满足独立运行目标。
-- 先复用服务器既有出口。新代理仅在用户要求和授权范围内部署。Mihomo是案例主机采用的选择，并非所有Linux都必须安装的依赖。
+- 先复用服务器既有出口。新代理仅在用户要求和授权范围内部署。仅当现有设计需要时配置代理软件。
 - 代理端口和管理API默认只监听loopback；不复制原Windows配置中的LAN监听、TUN、透明代理或控制接口到服务器。代理节点凭据不得进入技能或日志。
 - 若用户指定地区/节点，核对实际选择和规则，并实测出口；不要只改节点名称。系统代理、HTTP(S)_PROXY、桌面Chromium代理可能是不同路径。
 - 用户级代理服务可使用`UMask=0077`、合理的失败重启；检查系统是否允许user service与linger。enable/linger只表示配置，不替代重启实测。未授权时不改系统级设置。

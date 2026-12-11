@@ -1,6 +1,6 @@
 # 学生科研常用 Skills
 
-本仓库面向使用 Codex、Claude Code 或其他支持 `SKILL.md` 的学生与科研人员。公共包包含 **15 个工作流技能与 1 个第三方配套技能，共 16 项**。各技能的适用范围和版本见对应入口。维护者及上游署名、许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+本仓库面向使用 Codex、Claude Code 或其他支持 `SKILL.md` 的学生与科研人员。公共包包含 **20 个工作流技能与 1 个第三方配套技能，共 21 项**。各技能的适用范围和版本见对应入口。维护者及上游署名、许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 技能清单
 
@@ -21,6 +21,11 @@
 | 工具与协作 | [chrome-form-filling](skills/chrome-form-filling/SKILL.md) | 按来源材料查询、导出或填写表单，暂存后刷新核对 |
 | 工具与协作 | [codex-handoff](skills/codex-handoff/SKILL.md) | 保存当前目标、文件状态、已验证结果和待办事项 |
 | 工具与协作 | [linux-codex-setup](skills/linux-codex-setup/SKILL.md) | 部署或排查 Linux/CentOS 上的 Codex，验证模型调用及工具执行 |
+| Linux 工作站 | [linux-workstation-setup](skills/linux-workstation-setup/SKILL.md) | 判断宿主、容器与图形会话，配置科研 Python 并排查输入与显示 |
+| 远程工作站 | [tailscale-remote-access](skills/tailscale-remote-access/SKILL.md) | 配置或恢复 Tailnet、RustDesk、Serve 和受限环境的用户态转发 |
+| 工具与协作 | [t3-code-environment-setup](skills/t3-code-environment-setup/SKILL.md) | 安装 T3 Code，配置执行端、Provider 与远程配对 |
+| 工具与协作 | [antigravity-operations](skills/antigravity-operations/SKILL.md) | 安装和排查 ACP，零生成查询原生模型、订阅额度与认证 |
+| Linux 浏览器与桌面 | [linux-browser-desktop](skills/linux-browser-desktop/SKILL.md) | 复用已授权 Chrome，检查 X11 窗口与配置有限会话守护 |
 | 科研算力 | [slurm-case-workflow](skills/slurm-case-workflow/SKILL.md) | 用本人账户从工作站经局域网上传、提交 Slurm 作业和回传选定结果 |
 
 `nature` 沿用上游技能命名。全文获取取决于用户的实际访问权限和出版商服务。
@@ -48,7 +53,7 @@ Codex 默认目标为 `~/.agents/skills/`，也可通过 `--destination PATH` �
 
 ### 独立 ZIP
 
-[packages/](packages/) 包含全部 16 项技能的独立 ZIP 和 [SHA-256 校验清单](packages/SHA256SUMS.txt)。每个 ZIP 解压出一个同名技能目录，配套技能可从相邻 ZIP 单独安装。交接技能的科研工作台参考来自可选的工程论文写作技能。Linux 部署包保留既有版本入口。[Linux ZIP](packages/linux-codex-setup-v0.1.0.zip) · [Linux 安装说明](skills/linux-codex-setup/README.md)
+[packages/](packages/) 包含全部 21 项技能的独立 ZIP 和 [SHA-256 校验清单](packages/SHA256SUMS.txt)。每个 ZIP 解压出一个同名技能目录，配套技能可从相邻 ZIP 单独安装。交接技能的科研工作台参考来自可选的工程论文写作技能。Linux Codex CLI 更新随本批打包。[Linux ZIP](packages/linux-codex-setup-v0.4.0.zip) · [Linux 安装说明](skills/linux-codex-setup/README.md)
 
 ## 运行依赖
 

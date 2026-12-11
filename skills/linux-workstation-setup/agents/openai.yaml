@@ -1,0 +1,4 @@
+interface:
+  display_name: "Linux 科研工作站"
+  short_description: "配置科研 Python，核对宿主、容器和共享图形桌面"
+  default_prompt: "使用 $linux-workstation-setup 核对科研工作站各执行面，按范围排查运行环境、桌面和应用。"

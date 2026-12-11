@@ -35,6 +35,31 @@
 - 验收按顺序查节点状态、监听所有者、映射、实际 RustDesk 画面或 T3 会话，再用隔离测试链路验证短时断线和恢复。标注测试网络和是否直连；冷启动另验。重连成功要看到同一个客户端恢复原桌面或原会话。
 - 改前保存目标服务定义与既有映射。回退只撤销本次新增的端口、任务或单元，并复查原入口；另一个应用共享同一 Tailnet 时保留其映射。
 
+## 5. 防止代理与 TUN 劫持 Tailscale UDP（必检项）
+
+本地运行代理客户端或 TUN 模式（如 Clash Verge / Mihomo 等）时，若未放行 Tailscale UDP，WireGuard 与 STUN（UDP `3478`）会命中代理默认规则并绕行海外节点。此时 `tailscale status` 表面仍可能显示 `direct`，但对端看到的实际是代理出口 IP，延迟会升至数百毫秒并引起远程桌面明显卡顿或丢包。
+
+1. **判定方法**：
+   - 运行 `tailscale netcheck`（用户态实例带对应 `--socket`），核对 `IPv4` 出口是否为本地真实网络，而非代理节点地址。
+   - 双向运行 `tailscale ping <对端Tailnet地址>`，同时检查 `tailscale status` 中 `direct` 后的对端公网地址和往返延迟。
+   - 查看代理活动连接表（如 Mihomo API `/connections`），确认 `tailscaled` / `tailscale` 的 UDP 连接命中 `DIRECT` 而非代理节点。
+2. **修复原则（仅放行 UDP，保留控制面 TCP）**：
+   - 只将 Tailscale 的 UDP 打洞与数据面放行直连，保留控制面 TCP/HTTPS（登录、密钥交换、DERP 列表）沿用原代理/路由策略，避免在受限网络下无法登录或同步状态。
+   - Mihomo / Clash 规则示例（Windows 进程名为 `tailscaled.exe` / `tailscale.exe`，Linux/macOS 为 `tailscaled` / `tailscale`）：
+
+```yaml
+- AND,((NETWORK,UDP),(PROCESS-NAME,tailscaled.exe)),DIRECT
+- AND,((NETWORK,UDP),(DST-PORT,3478),(PROCESS-NAME,tailscale.exe)),DIRECT
+```
+
+   - 修改代理配置前先留备份。部分前端（如 Clash Verge 2.1.2）对全局 `prepend-rules` 仅做键合并而不会自动展开到最终 `rules`，需要通过其扩展脚本机制合并进实际生效的 `rules` 列表，再触发热重载并检查在线规则。
+   - 热重载后，**只精准关闭已确认属于 `tailscaled` 的旧 UDP 连接**促使重新打洞，不要无差别清空代理的全部连接，避免打断正在进行的远程或代理会话。
+3. **验收要点**：
+   - `tailscale netcheck` 恢复本地直连 IPv4 出口；
+   - 双向 `tailscale ping` 延迟回落且对端 `tailscale status` 不再显示代理出口；
+   - 代理活动连接确认 `tailscaled` UDP 命中 `DIRECT`，同时 Tailscale 控制面 HTTPS 与常规代理、直连规则均保持正常；
+   - 代理客户端重启或更新订阅后，再次核对上述规则未被覆盖。
+
 - [Tailscale 官方安装指南](https://tailscale.com/docs/install)
 - [RustDesk 官方直接连接和密码设置](https://rustdesk.com/docs/en/self-host/client-configuration/advanced-settings/)
 - [T3 Code 官方远程接入指南](https://t3.codes/docs/remote-access)

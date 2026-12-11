@@ -34,7 +34,8 @@
     "openpyxl and pypdf": "EndNote audit workbooks and optional PDF text indexing",
     "@oai/artifact-tool": "optional Node workbook export for EndNote audit; Python exporter is standalone",
     "Microsoft Word and EndNote Word plugin": "native editing, layout verification and live citations",
-    "MathType and pywin32": "Windows MathType conversion only"
+    "MathType and pywin32": "Windows MathType conversion only",
+    "cl001-lan-workflow-student": "On the workstation host: Bash, OpenSSH and iproute2; rsync on both hosts; Slurm client commands on the cluster; existing user-specific LAN access and SSH configuration"
   },
   "optional_skill_integrations": {
     "literature-fulltext-fetcher": [

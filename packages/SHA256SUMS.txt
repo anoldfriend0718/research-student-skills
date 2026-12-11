@@ -1,4 +1,5 @@
 2b8a5683c19097e056447ea110723b6dfcc9c52b7c32c14651f60dc91e5b36fd  chrome-form-filling-v0.4.0.zip
+0cdea1e927b35bfea0141f908cd4d0b82f1e70238048b151ae7a05c3ca6543a2  cl001-lan-workflow-student-v0.4.0.zip
 9446789062c49a57965951c6e792c84e6aaefa7aa09f3006931e30d9a80b6f99  cnki-live-session-pdf-downloader-v0.4.0.zip
 fe8311d4bf18d78e902041d2dab63612ac4cb6c179708052f0cbf0969d928dd2  codex-handoff-v0.4.0.zip
 8e06f2ba6728fd90700f8d81203d5841bc52eac5e27e7bdd44d79141723b87b0  endnote-citation-audit-v0.4.0.zip

@@ -46,11 +46,9 @@
 
 ## 远程工作站接入
 
-| 任务 | 校内 | 校外或手机热点 |
-| --- | --- | --- |
-| 远程桌面 | [RustDesk 选「校内」](skills/tailscale-remote-access/references/setup.md#校内桌面) | [ToDesk，备用 RustDesk 选「Tailscale」](skills/tailscale-remote-access/references/setup.md#校外桌面) |
-| 终端和文件 | [校园网 SSH](skills/tailscale-remote-access/references/setup.md#终端与文件) | [系统版 Tailscale + SSH](skills/tailscale-remote-access/references/setup.md#接入系统版-tailscale) |
-| T3 Code | [Tailscale Serve](skills/tailscale-remote-access/references/serve.md#学生接入已有工作站) | [Tailscale Serve，复用原环境](skills/tailscale-remote-access/references/serve.md#学生接入已有工作站) |
+![学生笔记本接入工作站。校内用 RustDesk 经 SSH 转发，终端用校园网 SSH。校外用 ToDesk，备用 RustDesk 选 Tailscale，终端用系统版 Tailscale 加 SSH。T3 Code 统一走 Tailscale Serve。工作站经组内网互传文件或登录集群提交 Slurm 作业。](assets/workstation-access.png)
+
+[校内桌面](skills/tailscale-remote-access/references/setup.md#校内桌面) · [校外桌面](skills/tailscale-remote-access/references/setup.md#校外桌面) · [SSH 与文件](skills/tailscale-remote-access/references/setup.md#终端与文件) · [接入 Tailscale](skills/tailscale-remote-access/references/setup.md#接入系统版-tailscale) · [T3 Code 配对](skills/tailscale-remote-access/references/serve.md#学生接入已有工作站)
 
 [工作站互传](skills/tailscale-remote-access/references/setup.md#工作站互传) · [新工作站配置 Serve](skills/tailscale-remote-access/references/serve.md#管理员先确认后端) · [换网卡顿与代理 TUN 排查](skills/tailscale-remote-access/references/tun.md)
 

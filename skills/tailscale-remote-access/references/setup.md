@@ -37,28 +37,46 @@
 
 ## 5. 防止代理与 TUN 劫持 Tailscale UDP（必检项）
 
-本地运行代理客户端或 TUN 模式（如 Clash Verge / Mihomo 等）时，若未放行 Tailscale UDP，WireGuard 与 STUN（UDP `3478`）会命中代理默认规则并绕行海外节点。此时 `tailscale status` 表面仍可能显示 `direct`，但对端看到的实际是代理出口 IP，延迟会升至数百毫秒并引起远程桌面明显卡顿或丢包。
+- **代理规则误分流。** WireGuard 与 STUN（UDP `3478`）命中代理兜底规则时，流量可能绕行海外代理节点。此时 `tailscale status` 仍可能显示 `direct`，对端看到的却是代理出口，往返延迟可升至数百毫秒。
+- **TUN 自动路由接管。** 即使 `rules` 已命中 `DIRECT`，发往对端公网 IP 的 UDP 仍可能先进入代理 TUN 虚拟网卡。使用 `stack: gvisor` 时，Mihomo 在用户态接收并重新发出 UDP，在上游 NAT 之前多一层地址和端口映射。睡眠、换网或 NAT 会话老化后，原打洞路径可能失效并退回 DERP。经海外 DERP 中继时，往返延迟可能达到 500–1000+ ms，远程桌面会掉帧或卡顿。
 
-1. **判定方法**：
-   - 运行 `tailscale netcheck`（用户态实例带对应 `--socket`），核对 `IPv4` 出口是否为本地真实网络，而非代理节点地址。
-   - 双向运行 `tailscale ping <对端Tailnet地址>`，同时检查 `tailscale status` 中 `direct` 后的对端公网地址和往返延迟。
-   - 查看代理活动连接表（如 Mihomo API `/connections`），确认 `tailscaled` / `tailscale` 的 UDP 连接命中 `DIRECT` 而非代理节点。
-2. **修复原则（仅放行 UDP，保留控制面 TCP）**：
-   - 只将 Tailscale 的 UDP 打洞与数据面放行直连，保留控制面 TCP/HTTPS（登录、密钥交换、DERP 列表）沿用原代理/路由策略，避免在受限网络下无法登录或同步状态。
-   - Mihomo / Clash 规则示例（Windows 进程名为 `tailscaled.exe` / `tailscale.exe`，Linux/macOS 为 `tailscaled` / `tailscale`）：
+### 判定方法
 
-```yaml
-- AND,((NETWORK,UDP),(PROCESS-NAME,tailscaled.exe)),DIRECT
-- AND,((NETWORK,UDP),(DST-PORT,3478),(PROCESS-NAME,tailscale.exe)),DIRECT
-```
+1. 在两端运行 `tailscale netcheck`。用户态实例带对应的 `--socket`。核对报告的 `IPv4` 是否为各端本地网络的实际公网出口，排查是否绕行代理。
+2. 双向运行 `tailscale ping <对端Tailnet地址>`，然后在活跃通信时查看 `tailscale status`。记录 `direct` 对应的公网端点及往返延迟，或记录 `relay` 对应的 DERP 区域。
+3. 在运行代理 TUN 的一侧查询到对端公网 IPv4 的系统路由。Windows 用 `Find-NetRoute -RemoteIPAddress "<工作站公网IP>"`，查看 `InterfaceAlias`。Linux 用 `ip route get "<工作站公网IP>"`，查看 `dev`。替换占位符后执行，确认公网端点经 WLAN 或以太网等物理网卡出站。
+4. 查看代理活动连接（如 Mihomo API `/connections`），确认进入代理的 Tailscale UDP 命中 `DIRECT`。已在系统路由层绕开 TUN 的流量无需出现在该列表。
 
-   - 修改代理配置前先留备份。部分前端（如 Clash Verge 2.1.2）对全局 `prepend-rules` 仅做键合并而不会自动展开到最终 `rules`，需要通过其扩展脚本机制合并进实际生效的 `rules` 列表，再触发热重载并检查在线规则。
-   - 热重载后，**只精准关闭已确认属于 `tailscaled` 的旧 UDP 连接**促使重新打洞，不要无差别清空代理的全部连接，避免打断正在进行的远程或代理会话。
-3. **验收要点**：
-   - `tailscale netcheck` 恢复本地直连 IPv4 出口；
-   - 双向 `tailscale ping` 延迟回落且对端 `tailscale status` 不再显示代理出口；
-   - 代理活动连接确认 `tailscaled` UDP 命中 `DIRECT`，同时 Tailscale 控制面 HTTPS 与常规代理、直连规则均保持正常；
-   - 代理客户端重启或更新订阅后，再次核对上述规则未被覆盖。
+### 两层加固
+
+1. **代理规则层放行 UDP。** 放行 `tailscaled` 的 UDP 与客户端的 STUN。控制面 TCP/HTTPS（登录、密钥交换、DERP 列表）沿用原策略。将以下规则加入 Mihomo 的 `rules`，位置在兜底规则之前。Windows 用示例中的进程名，Linux/macOS 去掉 `.exe`。
+
+   ```yaml
+   - AND,((NETWORK,UDP),(PROCESS-NAME,tailscaled.exe)),DIRECT
+   - AND,((NETWORK,UDP),(DST-PORT,3478),(PROCESS-NAME,tailscale.exe)),DIRECT
+   ```
+
+   部分前端（如 Clash Verge 2.1.2）只合并全局 `prepend-rules` 键。通过该前端的扩展脚本把条目展开到最终 `rules`，重载后核对在线规则。
+
+2. **TUN 路由层绕开虚拟网卡。** Mihomo 已启用 TUN `auto-route` 时，在现有 `tun:` 下追加以下排除项，保留已有条目。公网地址优先从对端工作站的 `tailscale netcheck` 读取，也可用 `tailscale status --json` 中可确认的该工作站公网端点。只填 IPv4，将端点里的 UDP 端口去掉。`100.64.0.0/10` 一并排除，让系统或现有用户态接入按原方式处理 Tailnet 地址。
+
+   ```yaml
+   tun:
+     route-exclude-address:
+       - <工作站公网IP>/32
+       - 100.64.0.0/10
+   ```
+
+   改前备份。使用 Clash Verge 等前端时，同时更新持久化配置（如 `config.yaml`）和实际交给内核的运行配置，再热重载。之后只关闭已确认属于 `tailscaled` 的旧 UDP 连接，触发重新打洞。对端公网 IP 变化时，同步更新两处的 `/32` 条目并重新验收。
+
+### 验收要点
+
+- 系统路由显示对端公网 IP 经物理网卡直出。Mihomo 运行时 `GET /configs` 返回的 `tun.route-exclude-address` 包含对端公网 `/32` 与 `100.64.0.0/10`。
+- `tailscale netcheck` 显示本地真实公网出口。活跃通信时 `tailscale status` 显示 `direct`，双向 `tailscale ping` 延迟较故障时明显回落。
+- 检查仍进入代理的 Tailscale UDP 命中 `DIRECT`，并验证控制面 HTTPS 和常规代理可用。客户端重启或订阅更新后复核在线规则与 TUN 排除项。
+
+- [Mihomo TUN 路由配置](https://wiki.metacubex.one/en/config/inbound/tun/)
+- [Tailscale 连接类型与诊断](https://tailscale.com/docs/reference/device-connectivity)
 
 - [Tailscale 官方安装指南](https://tailscale.com/docs/install)
 - [RustDesk 官方直接连接和密码设置](https://rustdesk.com/docs/en/self-host/client-configuration/advanced-settings/)

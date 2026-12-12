@@ -2,6 +2,38 @@
 
 本仓库面向使用 Codex、Claude Code 或其他支持 `SKILL.md` 的学生与科研人员。公共包包含 **20 个工作流技能与 1 个第三方配套技能，共 21 项**。各技能的适用范围和版本见对应入口。维护者及上游署名、许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
+## 远程工作站接入
+
+先按任务选入口，只安装用得上的工具。已有工作站的同学，先向管理员领取本人能用的设备名、入口、账号和项目目录。登录确认、设备码和配对链接只在本人受信任的客户端中使用。
+
+| 现在想做什么 | 首选 | 接下来做什么 |
+| --- | --- | --- |
+| 在校内操作桌面 | RustDesk → 校内 | [用校内 SSH 连接桌面](skills/tailscale-remote-access/references/setup.md#校内桌面) |
+| 在家或出差操作桌面 | ToDesk | [打开获授权的设备，备用选 RustDesk → Tailscale](skills/tailscale-remote-access/references/setup.md#校外桌面) |
+| 开终端、传文件 | 校内 SSH，校外系统版 Tailscale + SSH | [核对主机并传一个小文件](skills/tailscale-remote-access/references/setup.md#终端与文件) |
+| 用 T3 Code 做长任务 | 校内外都用 Tailscale Serve | [连接已开通的工作站](skills/tailscale-remote-access/references/serve.md#学生接入已有工作站) |
+| 两台工作站之间传算例 | 组内网 SSH 或 rsync | [在源工作站发起传输](skills/tailscale-remote-access/references/setup.md#工作站互传) |
+| 切了热点、更新代理后很卡 | 先检查当前路径 | [查两条路由，再看是否需要改代理](skills/tailscale-remote-access/references/tun.md) |
+
+### 安装与调用
+
+只使用桌面、SSH 或排查网络，下载 [tailscale-remote-access](packages/tailscale-remote-access-v0.4.0.zip)。要配 T3 Code，再下载 [t3-code-environment-setup](packages/t3-code-environment-setup-v0.4.0.zip)。从仓库的 `packages/` 取对应 ZIP，对照同版本 [SHA256SUMS.txt](packages/SHA256SUMS.txt)，各解压为一个同名目录。Codex 可放在 `~/.agents/skills/`，Claude Code 可放在 `~/.claude/skills/`。检查每个目录的下一层就能看到 `SKILL.md`。已有同名技能时先核对来源。重新载入技能列表。
+
+若已克隆学生仓库，也可在仓库根目录用 Python 3.11+ 安装。先核对预览列出的安装目标，再执行第二行。
+
+```text
+python install.py --agent codex --only tailscale-remote-access t3-code-environment-setup --dry-run
+python install.py --agent codex --only tailscale-remote-access t3-code-environment-setup
+```
+
+装好后可以直接这样问。技能提供操作步骤，工作站账号、软件和访问权限由本人或管理员另行开通。
+
+- `$tailscale-remote-access 我现在在校内，用 Windows 连实验室 Linux 桌面。帮我检查校内入口并验证画面。`
+- `$tailscale-remote-access 我换手机热点后变卡了，先只读查系统网卡、代理 TUN 和实际连接路径。`
+- `$t3-code-environment-setup 我拿到了工作站的 Serve 地址。帮我接入已有环境，确认执行目录并找回上次的线程。`
+
+自己负责新工作站时，先配置[系统版 Tailscale](skills/tailscale-remote-access/references/setup.md#接入系统版-tailscale)，再按[Serve 配置](skills/tailscale-remote-access/references/serve.md)开通 T3。第一次拿到共享机器的同学按上表使用管理员分配的入口即可。
+
 ## 技能清单
 
 | 类别 | 技能入口 | 适用任务 |
@@ -22,8 +54,8 @@
 | 工具与协作 | [codex-handoff](skills/codex-handoff/SKILL.md) | 保存当前目标、文件状态、已验证结果和待办事项 |
 | 工具与协作 | [linux-codex-setup](skills/linux-codex-setup/SKILL.md) | 部署或排查 Linux/CentOS 上的 Codex，验证模型调用及工具执行 |
 | Linux 工作站 | [linux-workstation-setup](skills/linux-workstation-setup/SKILL.md) | 判断宿主、容器与图形会话，配置科研 Python 并排查输入与显示 |
-| 远程工作站 | [tailscale-remote-access](skills/tailscale-remote-access/SKILL.md) | 配置或恢复 Tailnet、RustDesk、Serve 和受限环境的用户态转发 |
-| 工具与协作 | [t3-code-environment-setup](skills/t3-code-environment-setup/SKILL.md) | 安装 T3 Code，配置执行端、Provider 与远程配对 |
+| 远程工作站 | [tailscale-remote-access](skills/tailscale-remote-access/SKILL.md) | 按地点选择桌面与 SSH 入口，配置 Tailscale Serve，检查代理 TUN 和换网卡顿 |
+| 工具与协作 | [t3-code-environment-setup](skills/t3-code-environment-setup/SKILL.md) | 部署 T3 执行端，配置 Provider，接入工作站并验证原线程 |
 | 工具与协作 | [antigravity-operations](skills/antigravity-operations/SKILL.md) | 安装和排查 ACP，零生成查询原生模型、订阅额度与认证 |
 | Linux 浏览器与桌面 | [linux-browser-desktop](skills/linux-browser-desktop/SKILL.md) | 复用已授权 Chrome，检查 X11 窗口与配置有限会话守护 |
 | 科研算力 | [slurm-case-workflow](skills/slurm-case-workflow/SKILL.md) | 用本人账户从工作站经局域网上传、提交 Slurm 作业和回传选定结果 |

@@ -13,8 +13,8 @@ a98caec8ce64f416427ae7cda8e79ae0c882a111bc0af4e1f1de8967784fb182  manuscript-rev
 52735af1f3aed10be08ed46bdddc21fe6139cd09dafaeb513570610ed361cee9  researchwiki-steward-v0.4.0.zip
 620d3ce9a78c3f902795cc98f8f77256458c0286c53079bcc901de16d79afd7a  sciencedirect-live-session-fetcher-v0.4.0.zip
 97fac17a7a5c7f3ebc78b76476eda802084fa86942525b3ed2f3938312bb833d  slurm-case-workflow-v0.4.0.zip
-dde1e266eb04c717edbcfe7c693bb30056dc5684a417b19a31a2f6e778873401  t3-code-environment-setup-v0.4.0.zip
-b17244b836938db8a4a4f152887ed1b7b3ed1ef16ad5e60299a5a96c8190ed5d  tailscale-remote-access-v0.4.0.zip
+fe3133a05e40ae1be9554687167103181d735dc03fce322481cb44d51b6d8b2a  t3-code-environment-setup-v0.4.0.zip
+16498970656cc119e9fad70d10cebbaa6343d6e93112a0fd24e8ce2268b8bbcd  tailscale-remote-access-v0.4.0.zip
 7938000653c350d21ac6c58a065f4ca4e9c37da34a5499618d71f0eec90231ec  web-access-v0.4.0.zip
 43321cd6e2006c43077500adffbaec54b3b74dd38aa7a1fe98e5391c7f64ee54  word-native-edit-v0.4.0.zip
 692d7779729b9aaabdaf17cdd8a91b8969d07ed2b8f9cf2ce8013bb57c6161ff  word-to-markdown-academic-v0.4.0.zip

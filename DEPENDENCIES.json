@@ -39,8 +39,8 @@
     "antigravity-operations": "Python 3.6+ standard library and an independently installed and authenticated native Antigravity ACP runtime",
     "linux-browser-desktop": "Authorized Chrome with a configured Playwright MCP or CDP; guard uses Node.js, playwright-core with connectOverCDP noDefaults, and Python 3.8+; X11 branch uses libX11, xdotool and xprop",
     "linux-workstation-setup": "Linux workstation; optional Python venv, rootless container runtime, and GNOME/Xorg with a supported remote desktop",
-    "tailscale-remote-access": "Tailscale on both endpoints; RustDesk or T3 Code; Python 3 standard library for the optional loopback relay",
-    "t3-code-environment-setup": "An official T3 Code desktop or CLI build; an installed and authenticated provider for a model run; optional existing SSH or Tailscale"
+    "tailscale-remote-access": "By task: OpenSSH and file transfer tools, RustDesk or authorized ToDesk, system Tailscale on both endpoints for tailnet access, T3 Code for Serve, Python 3 and tailscale nc for the optional loopback relay",
+    "t3-code-environment-setup": "An official T3 Code desktop or CLI build; an installed and authenticated provider for a model run; system Tailscale on both endpoints for the recommended remote Serve route"
   },
   "optional_skill_integrations": {
     "literature-fulltext-fetcher": [
